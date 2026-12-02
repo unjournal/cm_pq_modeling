@@ -14,6 +14,7 @@ project:
     - bates-rebuild-comparison-2026-11-17.json
     - five-drivers-2026-11-17.json
     - osullivan-tea-2026-11-24.json
+    - inclusion-rate-2026-12-02.json
     - llms.txt
 
 website:
@@ -48,6 +49,8 @@ website:
         menu:
           - text: "Start here: the model in plain terms"
             href: guide.qmd
+          - text: "How much of a product must be cells? Inclusion rate and taste"
+            href: inclusion-rate.qmd
           - text: "How cultured chicken is made"
             href: learn.qmd
           - text: "TEA comparison"

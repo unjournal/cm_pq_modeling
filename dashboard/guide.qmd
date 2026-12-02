@@ -179,7 +179,7 @@ The pages quote costs in three ways, which is a common source of confusion:
 
 ::: {.callout-warning}
 ## The hybrid figures assume 25% cells. That is a convention, not a finding.
-There is no agreed share of cells in a hybrid product. These pages use 25% as the baseline. Products on sale may contain less: in November 2026 UPSIDE Foods described the cell share of its new blended chicken only as "double-digit", meaning at least 10% ([Green Queen](https://www.greenqueen.com.hk/upside-foods-lab-grown-cultivated-chicken-launch-us-clearance/)). The fewer cells a product contains, the less the cost of the cells matters. The table below therefore shows a 10% version alongside the 25% baseline. You can change the share on the [Advanced model](index.qmd) under *Hybrid product*.
+There is no agreed share of cells in a hybrid product. These pages use 25% as the baseline. Stated shares of products range from 3% (GOOD Meat 3, Singapore, 2024) through 10% to 20% (Aleph Farms' first steaks) to "at least 25%" (UPSIDE Foods' new chicken, November 2026, [Green Queen](https://www.greenqueen.com.hk/upside-foods-lab-grown-cultivated-chicken-launch-us-clearance/), updated 21 November; first reported as "double-digit"). The fewer cells a product contains, the less the cost of the cells matters. The table below therefore shows a 10% version alongside the 25% baseline. The evidence on how many cells a product needs to taste like chicken is on [Cell inclusion rate and taste](inclusion-rate.qmd). You can change the share on the [Advanced model](index.qmd) under *Hybrid product*.
 :::
 
 ```{ojs}
