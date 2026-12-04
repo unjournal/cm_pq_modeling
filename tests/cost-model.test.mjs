@@ -326,6 +326,9 @@ test('independent maturity channels preserve marginal finance distribution and r
   assert.ok(Math.abs(model.spearmanCorr(independent.maturity_samples, independent.wacc_samples)) < 0.03);
   assert.ok(model.spearmanCorr(shared.maturity_samples, shared.wacc_samples) < -0.05);
   assert.deepEqual(shared.density_samples, independent.density_samples);
+  assert.deepEqual(shared.is_hydro_samples, independent.is_hydro_samples);
+  assert.deepEqual(shared.is_recf_cheap_samples, independent.is_recf_cheap_samples);
+  assert.deepEqual(shared.cost_supp_protein, independent.cost_supp_protein);
   assert.deepEqual(independent.unit_cost, simulate(30000, 42, {dependence_mode: 'independent_maturity'}).unit_cost);
 });
 
@@ -433,9 +436,10 @@ test('forming is a per-kg-of-product cost added to the hybrid only', () => {
 });
 
 test('medium choice and maturity centre: defaults since 2026-11-17.1, old rules still available', () => {
-  const now = simulate(n, 42, {}), old = simulate(n, 42, {medium_choice: 'hydrolysate', maturity_centre: 0.5});
+  const centered = {tech_link: 'maturity'};
+  const now = simulate(n, 42, centered), old = simulate(n, 42, {...centered, medium_choice: 'hydrolysate', maturity_centre: 0.5});
   // Buying the cheaper medium can only lower medium cost, world for world, when nothing else changes.
-  const cheaper = simulate(n, 42, {maturity_centre: 0.5});
+  const cheaper = simulate(n, 42, {...centered, maturity_centre: 0.5});
   cheaper.cost_media.forEach((v, i) => assert.ok(v <= old.cost_media[i] + 1e-9));
   // Centred on the default-settings maturity, the entered probabilities hold; centred on 0.5 they sat lower.
   assert.ok(Math.abs(now.pct_hydro - 0.75) < 0.01 && Math.abs(now.pct_recf_cheap - 0.50) < 0.01);
@@ -443,12 +447,12 @@ test('medium choice and maturity centre: defaults since 2026-11-17.1, old rules 
   assert.throws(() => simulate(10, 1, {medium_choice: 'other'}), /medium_choice/);
 });
 
-test('optional technology link keeps entered probabilities and makes breakthroughs arrive together', () => {
+test('the default moderate link preserves marginal probabilities and makes breakthroughs arrive together', () => {
   const m = 120000;
   const joint = r => { let both = 0, h = 0; for (let i = 0; i < m; i++) { h += r.is_hydro_samples[i]; both += r.is_hydro_samples[i] && r.is_recf_cheap_samples[i] ? 1 : 0; } return both / h; };
   const base = simulate(m, 42, {}), none = simulate(m, 42, {tech_link: '0'}), mid = simulate(m, 42, {tech_link: 0.3}), strong = simulate(m, 42, {tech_link: '0.6'});
-  // Default: unchanged by the option existing.
-  assert.deepEqual(base.unit_cost, simulate(m, 42, {tech_link: 'maturity'}).unit_cost);
+  assert.equal(DEFAULT_PARAMS.tech_link, '0.3');
+  assert.deepEqual(base.unit_cost, mid.unit_cost);
   for (const r of [none, mid, strong]) {
     assert.ok(Math.abs(r.pct_hydro - 0.75) < 0.006, `P(hydrolysates) ${r.pct_hydro}`);
     assert.ok(Math.abs(r.pct_recf_cheap - 0.50) < 0.006, `P(cheap growth factors) ${r.pct_recf_cheap}`);
@@ -457,6 +461,8 @@ test('optional technology link keeps entered probabilities and makes breakthroug
   assert.ok(Math.abs(joint(none) - 0.50) < 0.008);
   assert.ok(Math.abs(joint(mid) - 0.551) < 0.012);
   assert.ok(joint(strong) > joint(mid) + 0.03);
+  const hydroMaturity = outcome => model.mean(mid.maturity_samples.filter((_, i) => mid.is_hydro_samples[i] === outcome));
+  assert.ok(hydroMaturity(1) > hydroMaturity(0));
   // Hard 0% and 100% settings stay hard.
   const hard = simulate(2000, 1, {tech_link: 0.6, p_hydro_mean: 1, p_recfactors_mean: 0});
   assert.equal(hard.pct_hydro, 1); assert.equal(hard.pct_recf_cheap, 0);

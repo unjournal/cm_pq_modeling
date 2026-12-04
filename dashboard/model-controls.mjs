@@ -111,7 +111,7 @@ export function structuralControl(initial = new URLSearchParams()) {
     ['gf_dose_model', 'Growth-factor dosage', [['media_linked', 'Concentration × fresh L/kg (baseline)'], ['per_kg', 'Separate g/kg prior (before Nov 9, 2026)']], REVIEW_PROVENANCE.gf],
     ['gf_concentration_mg_L', 'GF concentration (mg/L)', null, REVIEW_PROVENANCE.gf],
     ['gf_cheap_dose_fraction', 'Cheap-regime dose fraction (0–1)', null, REVIEW_PROVENANCE.gf],
-    ['tech_link', 'How strongly do the breakthroughs arrive together?', [['maturity', 'Almost no link (current default)'], ['0.3', 'Moderate link (correlation 0.3)'], ['0.6', 'Strong link (correlation 0.6)'], ['0', 'No link at all']], REVIEW_PROVENANCE.tech_link],
+    ['tech_link', 'How strongly do the breakthroughs arrive together?', [['0.3', 'Moderate link (0.3, default)'], ['0', 'Independent breakthroughs (0)'], ['0.6', 'Strong link (0.6)'], ['maturity', 'Original maturity link (very weak)']], REVIEW_PROVENANCE.tech_link],
     ['mode_selection', 'Process-mode selection', [['mixture', 'Draw mode by weights (baseline)'], ['least_cost', 'Cheapest feasible mode']], REVIEW_PROVENANCE.mode_selection],
     ['p_feasible_perfusion', 'P(perfusion feasible at scale) (0–1)', null, 'Probability that perfusion works at commercial scale and is permitted by the projection year. Fed-batch is always feasible as the fallback. ' + REVIEW_PROVENANCE.mode_selection],
     ['p_feasible_continuous', 'P(continuous feasible at scale) (0–1)', null, 'Probability that continuous culture works at commercial scale and is permitted by the projection year, drawn independently of perfusion. ' + REVIEW_PROVENANCE.mode_selection],
@@ -169,9 +169,9 @@ export function structuralControl(initial = new URLSearchParams()) {
   container.modeSection = modeSection;
   const linkNote = document.createElement('p');
   linkNote.style.cssText = 'font-size:0.8rem;color:#555;margin:4px 0;';
-  linkNote.append('Do hydrolysate medium, cheap growth factors and food-grade proteins tend to succeed or fail together? The current default links them so weakly that they are effectively independent. A moderate link means that if one works, the others are somewhat more likely to work too (with 0.3, cheap growth factors work in about 55% of the worlds where hydrolysates work, instead of 50%). Each probability you enter above stays exactly as entered. The 0.3 value is a convention from other fields, not a measurement; this option is offered for comment and may become the default. ');
+  linkNote.append('A stronger link makes cheaper hydrolysate medium, cheap growth factors and food-grade supplemental proteins more likely to succeed or fall short together. At a given maturity, changing the link between numeric settings keeps each technology’s overall chance the same. The moderate link is a provisional default. ');
   const linkLink = document.createElement('a');
-  linkLink.href = 'docs.html#maturity-factor'; linkLink.textContent = 'How it works';
+  linkLink.href = 'docs.html#technology-breakthrough-dependence'; linkLink.textContent = 'How it works';
   linkNote.append(linkLink);
   linkSection.append(linkNote);
   linkSection.addEventListener('input', () => container.dispatchEvent(new Event('input', {bubbles: true})));

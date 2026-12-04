@@ -1,6 +1,6 @@
 // Canonical browser model. Pure ESM: used by both Quarto views and Node tests.
 // Parameter distributions are scenario assumptions, not a calibrated posterior.
-export const MODEL_VERSION = "2026-11-17.2";
+export const MODEL_VERSION = "2026-12-04.1";
 export const DEFAULT_PARAMS = Object.freeze({
   plant_kta_p5: 10, plant_kta_p95: 40, uptime_mean: 0.90,
   maturity_mean: 0.40, p_hydro_mean: 0.75, p_recfactors_mean: 0.50,
@@ -13,9 +13,9 @@ export const DEFAULT_PARAMS = Object.freeze({
   medium_choice: "cheapest",
   // How strongly the yes/no technologies (hydrolysate medium, cheap growth factors, food-grade supplemental
   // proteins) succeed or fail together. "maturity": the original maturity nudge, which gives a correlation of
-  // about 0.01 (default). A number from 0 to 0.95: a Gaussian copula with that correlation, which keeps each
-  // entered probability exact. Optional since 2026-11-17.2; see REVIEW_PROVENANCE.tech_link.
-  tech_link: "maturity",
+  // about 0.01 on the yes/no outcomes. Numeric settings correlate the underlying Gaussian scores
+  // while keeping the marginal probabilities fixed at a given maturity. Moderate (0.3) is the default.
+  tech_link: "0.3",
   p_supp_protein_mean: 0.70, wacc_p5: 0.08, wacc_p95: 0.20,
   // Density inputs are g dry cells per litre (override range and expert prior).
   asset_life_lo: 8, asset_life_hi: 20, density_gL_p5: 6, density_gL_p95: 40,
@@ -82,7 +82,7 @@ export const REVIEW_PROVENANCE = Object.freeze({
   mode_selection: "October 2026 design discussion. Least-cost selection prices each world under every process mode and keeps the cheapest feasible one; fed-batch is the always-feasible fallback. Feasibility defaults 0.70/0.30 reproduce the 20/50/30 weights when modes are strictly ranked; they are not elicited. Noise β > 0 gives P(mode) ∝ cost^(−1/β). Mode-specific failure rates and seed-train capital are modeled since November 7, 2026; cell-retention equipment, consumables and extra medium throughput are not, so selection still favors the least-specified modes.",
   forming: "November 7, 2026 (engine 2026-11-07.2): forming is a cost per kg of final hybrid product, lognormal p5–p95 $0.5–2.5 (2026 dollars), added to the hybrid cost only, not to cell-mass cost. Source: GFI 2021, Plant-based meat: anticipating 2030 production requirements, Tables 3–5 (order-of-magnitude, bottom-up): high-moisture extrusion plants at 70,000 t/yr (capex $91.2M, non-ingredient opex $22.1M/yr) and 7,000 t/yr ($18.2M; $9.5M/yr) imply conversion costs of about $0.49 and $1.70 per kg in 2021 dollars (capex at a 13% capital recovery factor), about $0.6–2.1 in 2026 dollars; miscellaneous opex includes packaging, so these slightly overstate forming alone. Scaffolded whole cuts would cost more and are not represented. The earlier $2–15/kg range had no recorded source and was added per wet kg of cells.",
   maturity: "November 17, 2026 (engine 2026-11-17.1; David Reinstein's decision, flagged by Alex Bates's rebuild). Each world draws one maturity value (Beta, mean = slider × year factor, sd 0.2) and adds k × (maturity − centre) to four technology probabilities (k = 0.25 hydrolysates and cheap growth factors, 0.20 supplemental proteins, 0.30 custom reactors) and subtracts 0.03 × (maturity − centre) from the cost of capital. The centre was 0.5, but at the defaults maturity averages 0.40 (slider 0.5 × 0.8 for 2036), so every probability came out below the value entered (hydrolysates 72.5% instead of 75%). The centre is now 0.40, the maturity at the default settings, so the entered probabilities hold at the defaults (they are for 2036); moving the maturity slider or the target year still shifts them. The year factor and the k values date from February 2026 and have no empirical source; they are not calibrated to observed rates of progress.",
-  tech_link: "November 17, 2026 (engine 2026-11-17.2; optional, off by default, pending comments from Alex Bates and others). The maturity nudge links the technologies with a correlation of only about 0.01, which is effectively no link. With a number r here, each world draws one shared standard-normal factor; a technology works when sqrt(r) × shared factor + sqrt(1 − r) × its own factor falls below the point that gives exactly the entered probability (a Gaussian copula). r = 0.3 is a convention borrowed from cost-risk analysis (0.2–0.3) and a drug-development portfolio model (0.20); no measurement exists for cultured meat. At r = 0.3, cheap growth factors work in about 55% of the worlds where hydrolysates work, against 50% overall. The food-grade reactor share and the cost of capital keep their small maturity shifts, driven by the same shared factor. Process feasibility (perfusion, continuous) is not linked. Research note: docs/maturity-link-calibration-research-2026-11.md (AI-written, unreviewed).",
+  tech_link: "Moderate (0.3) is the provisional default from December 4, 2026. Numeric values are correlations between underlying Gaussian scores. Changing the number changes how often the technologies succeed together while preserving their individual probabilities at a given maturity. See the technical reference for the evidence and comparison settings.",
   reactor: "November 7, 2026: custom (food-grade, aseptic but not cGMP) reactor cost ratio changed from 0.35–0.85 to 0.15–0.55 of pharma-grade (mean 0.35). Humbird 2020 preprint Table 3.1 (Petrides): installed cost of an aseptic non-cGMP 20 m³ vessel is about 0.34 of a cGMP mammalian one (about 0.5 for the vessel alone); sanitary brewing vessels about 0.05, but Humbird argues animal-cell culture must stay aseptic. The low end allows for low-cost custom designs (company claims: Meatly, Vow). Provisional."
 });
 
@@ -435,13 +435,14 @@ function simulateDrawnMode(n, seed, params) {
 
   // Latent maturity factor
   const maturityDraw = sampleBetaMeanStdev(rng, params.maturity_mean, 0.20, n);
-  // Optional technology link (tech_link is a correlation): one shared standard-normal factor per world.
-  // It replaces the maturity draw for every channel, with the same mean and standard deviation (0.20).
+  // Numeric technology links use one shared standard-normal factor per world.
   const techLink = params.tech_link === "maturity" ? null : Number(params.tech_link);
   const linkFactor = techLink == null ? null
     : (() => { const lrng = namedStream(seed, "tech-link"); return Array.from({length: n}, () => boxMuller(lrng)); })();
-  const maturity = techLink == null ? maturityDraw
-    : linkFactor.map(z => Math.min(1, Math.max(0, params.maturity_mean + 0.20 * z)));
+  const maturityFromNormal = z => Math.min(1, Math.max(0, params.maturity_mean + 0.20 * z));
+  // Breakthrough success uses the lower tail of the score, so reverse its common
+  // component for maturity, where a higher value improves financing and equipment costs.
+  const maturity = techLink == null ? maturityDraw : linkFactor.map(z => maturityFromNormal(-z));
   // Yes/no technology draw. Without the link: u < the maturity-adjusted probability (unchanged).
   // With it: a Gaussian copula on the same uniform u, compared with the entered probability (plus the
   // maturity slider's deterministic shift), so each technology works in exactly that share of worlds.
@@ -451,13 +452,19 @@ function simulateDrawnMode(n, seed, params) {
     const target = Math.min(1, Math.max(0, entered + strength * (params.maturity_mean - params.maturity_centre)));
     return normCdf(Math.sqrt(techLink) * linkFactor[i] + Math.sqrt(1 - techLink) * invNorm(u)) < target;
   };
-  // Independent channel factors keep the same Beta marginal, including the mean
-  // shift and clipping. Setting coefficients to zero would also change marginals.
-  const maturityChannel = name => techLink != null || params.dependence_mode === "shared" ? maturity
-    : sampleBetaMeanStdev(namedStream(seed, `maturity-${name}`), params.maturity_mean, 0.20, n);
-  const hydroMaturity = maturityChannel("hydro"), gfMaturity = maturityChannel("gf");
-  const suppMaturity = maturityChannel("supp"), financeMaturity = maturityChannel("finance");
-  const equipmentMaturity = maturityChannel("equipment");
+  // Independent maturity channels keep the selected maturity distribution for finance
+  // and equipment. A numeric technology link still governs the breakthrough outcomes.
+  const maturityChannel = name => {
+    if (params.dependence_mode === "shared") return maturity;
+    const channelRng = namedStream(seed, `maturity-${name}`);
+    return techLink == null
+      ? sampleBetaMeanStdev(channelRng, params.maturity_mean, 0.20, n)
+      : Array.from({length: n}, () => maturityFromNormal(boxMuller(channelRng)));
+  };
+  const hydroMaturity = techLink == null ? maturityChannel("hydro") : maturity;
+  const gfMaturity = techLink == null ? maturityChannel("gf") : maturity;
+  const suppMaturity = techLink == null ? maturityChannel("supp") : maturity;
+  const financeMaturity = maturityChannel("finance"), equipmentMaturity = maturityChannel("equipment");
 
   rng = namedStream(seed, "scale");
   // Scale and uptime

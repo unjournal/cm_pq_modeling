@@ -34,7 +34,7 @@ format:
 
 ```{=html}
 <div style="margin:6px 0 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-  <a href="#model-parameters" style="display:inline-block; padding:6px 14px; background:#2d4a2d; color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600;">↓ Go to parameters</a>
+  <a id="go-to-model-parameters" href="#model-parameters" style="display:inline-block; padding:6px 14px; background:#2d4a2d; color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600;">↓ Go to parameters</a>
   <a href="simple.html" style="display:inline-block; padding:6px 14px; background:#f0f8ff; color:#1a5276; border:1px solid #3498db; border-radius:6px; text-decoration:none; font-size:13px;" title="New to this model? Start with the Simplest Model: a shorter version focusing on key levers, with line-of-sight explanations. You can carry your settings over to this Advanced Model.">Simplest Model →</a>
 </div>
 <!-- The page notes used to be seven stacked folding boxes (David, 29 Oct 2026: too much vertical space).
@@ -55,7 +55,7 @@ format:
 ::: {#info-updates .info-panel}
 **November 17 (engine `2026-11-17.1`): two corrections, default results change.** (1) Where hydrolysate medium exists, the plant now buys whichever medium is cheaper. Before, it always bought hydrolysate medium, even in simulated worlds where its drawn price was above that of medium made with purified amino acids. (2) The maturity adjustment now leaves the technology probabilities you enter unchanged at the default settings. Before, it pulled each of them down by 2–3 percentage points (hydrolysates were available in 72.5% of draws, not the 75% entered). Both were pointed out by Alex Bates. The default median falls from about \$289 to \$270/kg dry (\$22.11 to \$20.78 per kg of hybrid product), and the share of draws under \$10/kg hybrid rises from 12.0% to 13.4%. See [the maturity factor](docs.qmd#maturity-factor) and the [plain-language guide](guide.qmd). (3) The projection year no longer changes the results by itself: it used to lower the technology probabilities for earlier years, which counted time twice, because the probabilities are already entered as "by the target year". Default results (2036) are unaffected by this third change.
 
-**November 17 (engine `2026-11-17.2`): new option, default results unchanged.** Under *Technology Adoption* you can now choose how strongly the breakthroughs (hydrolysate medium, cheap growth factors, food-grade proteins) arrive together. The current default links them so weakly that they are effectively independent (a correlation of about 0.01). The moderate setting (0.3) is offered for comment and may become the default after Alex Bates and others have weighed in. See [the maturity factor](docs.qmd#maturity-factor).
+**December 4 (engine `2026-12-04.1`): moderate breakthrough link is now the default.** You can choose the [breakthrough link](#breakthrough-links) under *Technology Adoption*. The previous default is called *Original maturity link (very weak)*. The numeric settings now pair favorable breakthrough conditions with more favorable financing and reactor costs. See [the evidence and alternatives](docs.qmd#technology-breakthrough-dependence).
 
 **November 9 (engine `2026-11-09.1`): correction, default results change.** Growth-factor dose now follows medium use by default (fresh L/kg × 0.102 mg/L, × 0.4 with cheap growth factors) instead of a separate g/kg draw independent of medium use. The median rises from about \$276 to \$289/kg dry (\$21.25 to \$22.11 per kg of hybrid product); the expensive tail rises most. The earlier rule remains under *Structural stress tests → Growth-factor dosage*. See [the correction](docs.qmd#gf-dose-linked).
 
@@ -73,7 +73,7 @@ format:
 
 **October 26 (engine `2026-10-26.4`): default results change.** The headline cost is now per kg of dry cell mass (about five times the old wet figures), thresholds then used a chicken-meat equivalent (all cells; replaced by the hybrid product on October 29), density inputs are g dry/L and \$/kg inputs are per kg dry. Cost basis "wet" under *Structural stress tests* reproduces the earlier results exactly. See *Basis: dry cell mass*.
 
-This page runs the **current model** (engine `2026-11-17.2`). See the [September 2026 review and correction log](review-2026-09.qmd). For comparisons with beliefs recorded at the May 8 workshop, use the [hosted workshop-era model](archive/workshop-2026-05-08/) or its [tagged source](https://github.com/unjournal/cm_pq_modeling/tree/workshop-2026-05-08). The archived model is preserved as it was deployed and includes errors corrected here.
+This page runs the **current model** (engine `2026-12-04.1`). See the [September 2026 review and correction log](review-2026-09.qmd). For comparisons with beliefs recorded at the May 8 workshop, use the [hosted workshop-era model](archive/workshop-2026-05-08/) or its [tagged source](https://github.com/unjournal/cm_pq_modeling/tree/workshop-2026-05-08). The archived model is preserved as it was deployed and includes errors corrected here.
 
 Two supplied research critiques prompted optional median-preserving priors, explicit growth-factor price ranges, and structural comparisons for media use, GF dosage, and maturity dependence. Baseline numerical assumptions are retained. New controls include provenance tooltips and links to the [discussion responses, justification, and remaining questions](review-response-2026-09.qmd). These additions are AI-implemented scenario tests, pending expert review.
 
@@ -227,6 +227,7 @@ function toggleParams() {
     if (btn) btn.textContent = '◀ Hide Parameters (expand charts)';
     if (vcBtn) { vcBtn.textContent = '◀ Parameters'; vcBtn.style.background = '#e8f4e8'; vcBtn.style.borderColor = '#5a7a5a'; }
   } else {
+    if (document.body.classList.contains('sidebar-wide')) toggleWideSidebar();
     sidebar.classList.add('params-hidden');
     if (fill) fill.style.gridColumn = '1 / -1';
     if (btn) btn.textContent = '▶ Show Parameters';
@@ -264,7 +265,7 @@ function toggleWideSidebar() {
           position: fixed !important;
           top: var(--quarto-navbar-height, 62px) !important;
           left: 0 !important;
-          width: min(62vw, 820px) !important;
+          width: min(max(62vw, 500px), 92vw, 820px) !important;
           max-width: 92vw !important;
           height: calc(100vh - var(--quarto-navbar-height, 62px)) !important;
           max-height: calc(100vh - var(--quarto-navbar-height, 62px)) !important;
@@ -320,6 +321,89 @@ document.addEventListener('DOMContentLoaded', function() {
 function resetAllDefaults() {
   window.location.href = window.location.pathname + window.location.hash;
 }
+
+function modelShareUrl(sectionId) {
+  const url = new URL(window.location.href);
+  url.search = window.cmShareQuery?.() ?? new URLSearchParams(window.__CM_URL_STATE__);
+  if (sectionId) url.hash = sectionId;
+  return url.href;
+}
+
+async function copyModelLink(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch {
+    window.prompt('Copy this model link', url);
+    return false;
+  }
+}
+
+function modelShareButton(target) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'model-share-link';
+  button.textContent = 'Copy link';
+  button.setAttribute('aria-label', `Copy link to ${target.dataset.modelShare} with current settings`);
+  const status = document.createElement('span');
+  status.className = 'model-share-status';
+  status.setAttribute('role', 'status');
+  let timer;
+  button.addEventListener('click', async () => {
+    if (await copyModelLink(modelShareUrl(target.id))) {
+      clearTimeout(timer);
+      status.textContent = 'Copied';
+      timer = setTimeout(() => { status.textContent = ''; }, 2500);
+    }
+  });
+  return [button, status];
+}
+
+function revealModelSection() {
+  const target = document.getElementById(location.hash.slice(1));
+  const sidebar = target?.closest('.panel-sidebar');
+  if (!sidebar && document.body.classList.contains('sidebar-wide')) toggleWideSidebar();
+  if (!target?.matches('[data-model-share], .model-share-result')) return;
+
+  if (sidebar) {
+    if (document.body.classList.contains('fullwidth-mode')) toggleFullWidth();
+    if (sidebar.classList.contains('params-hidden')) toggleParams();
+    if (!target.getClientRects().length) return;
+    if (!document.body.classList.contains('sidebar-wide')) toggleWideSidebar();
+    const details = target.querySelector('details:not(.code-fold)');
+    if (details) details.open = true;
+    const toolbar = document.getElementById('parameter-toolbar');
+    sidebar.scrollTop += target.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
+      - toolbar.getBoundingClientRect().height - 12;
+  } else {
+    target.scrollIntoView({block: 'start'});
+  }
+  target.tabIndex = -1;
+  target.focus({preventScroll: true});
+}
+
+function scheduleModelSection() {
+  requestAnimationFrame(() => requestAnimationFrame(revealModelSection));
+}
+
+window.addEventListener('cm-parameters-ready', scheduleModelSection, {once: true});
+window.addEventListener('hashchange', scheduleModelSection);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('sidebar-wide')) {
+    toggleWideSidebar();
+    const wideButton = document.getElementById('vc-wide-params');
+    (wideButton?.getClientRects().length ? wideButton : document.getElementById('go-to-model-parameters'))
+      ?.focus({preventScroll: true});
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  for (const target of document.querySelectorAll('[data-model-share]:not(#breakthrough-links), section.model-share-result')) {
+    const heading = target.matches('section') ? target.querySelector('h3') : target;
+    target.dataset.modelShare ||= heading.textContent.trim();
+    heading.append(...modelShareButton(target));
+  }
+});
 
 var _expandAllActive = false;
 var _expandAllObserver = null;
@@ -469,6 +553,27 @@ function hideHypothesis() {
 .params-hidden {
   display: none !important;
 }
+.model-share-link {
+  margin-inline-start: 0.5rem;
+  padding: 0.1rem 0.3rem;
+  min-height: 24px;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--bs-link-color, #245686);
+  font-size: 0.75rem;
+  font-weight: normal;
+  vertical-align: middle;
+}
+.model-share-link:hover { text-decoration: underline; }
+.model-share-status:not(:empty) {
+  margin-inline-start: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: normal;
+}
+section.model-share-result {
+  scroll-margin-top: calc(var(--quarto-navbar-height, 62px) + 0.75rem);
+}
 </style>
 ```
 
@@ -551,7 +656,7 @@ This approach draws on the concept of *copula-based correlation* in Monte Carlo 
 
 <details><summary>More detail on the maturity factor implementation</summary>
 
-The maturity factor is sampled once per simulation from a Beta distribution (mean set by the "Industry Maturity" slider, standard deviation 0.20). It then *shifts* the adoption probabilities (hydrolysates, food-grade, recombinant GFs) and *adjusts* WACC downward in high-maturity draws. This creates positive correlation among "good news" variables without imposing a rigid structure. The strength of the correlation is moderate by design — maturity explains some but not all of the variation in each parameter.
+The Industry Maturity slider shifts technology probabilities and financing assumptions. The [breakthrough link](#breakthrough-links) controls how often the three technologies succeed together at a given maturity. With shared maturity, more favorable breakthrough conditions also favor lower financing and reactor costs. [See the assumptions behind the link](docs.qmd#technology-breakthrough-dependence).
 
 *Caveat:* This correlation structure is a modelling convenience, not an empirically calibrated design. The choice of a single latent variable, the specific sensitivity coefficients, and the functional form are all ad hoc. Results — especially in tail scenarios — may be sensitive to these choices. We encourage users to stress-test by varying the maturity slider widely and treat correlated-scenario outputs as illustrative rather than calibrated.
 </details>
@@ -614,7 +719,7 @@ urlBool = function(key, def) {
 ::: {.panel-sidebar}
 
 ```{=html}
-<div style="display: flex; gap: 5px; margin-bottom: 0.75rem; position: sticky; top: 0; background: white; padding: 0.5rem 0 0.5rem; border-bottom: 1px solid #eee; z-index: 5; margin-top: -0.5rem; flex-wrap: wrap;">
+<div id="parameter-toolbar" style="display: flex; gap: 5px; margin-bottom: 0.75rem; position: sticky; top: 0; background: white; padding: 0.5rem 0 0.5rem; border-bottom: 1px solid #eee; z-index: 5; margin-top: -0.5rem; flex-wrap: wrap;">
   <button id="toggle-params" onclick="toggleParams()" style="flex: 1; min-width: 90px; padding: 0.5rem; font-size: 0.82rem; cursor: pointer; border: 1px solid #5a7a5a; border-radius: 6px; background: #e8f4e8; color: #2d4a2d; font-weight: 500;">
     ◀ Hide
   </button>
@@ -655,7 +760,7 @@ html`<style>
 </style>`
 ```
 
-**Hybrid product**
+<span id="hybrid-product" data-model-share="hybrid product">**Hybrid product**</span>
 
 ```{ojs}
 //| echo: false
@@ -674,7 +779,7 @@ viewof filler_cost = Inputs.range([0, 10], {
 <div class="full-mode-only">
 ```
 
-**Model Structure**
+<span id="model-structure" data-model-share="model structure">**Model Structure**</span>
 
 ```{ojs}
 //| echo: false
@@ -695,7 +800,7 @@ Most published TEAs report costs with CAPEX and plant overhead OPEX included. To
 
 ---
 
-**Media Accounting**
+<span id="media-accounting" data-model-share="media accounting">**Media Accounting**</span>
 
 ```{ojs}
 //| echo: false
@@ -741,7 +846,7 @@ viewof bundled_media_p95 = Inputs.range([50, 1000], {
 
 ---
 
-**Production Model**
+<span id="production-model" data-model-share="production model">**Production Model**</span>
 
 ```{ojs}
 //| echo: false
@@ -783,7 +888,7 @@ viewof cdmo_toll_p95 = Inputs.range([50, 500], {
 
 ---
 
-**Key Parameters**
+<span id="key-parameters" data-model-share="key parameters">**Key Parameters**</span>
 
 ```{=html}
 <div class="full-mode-only">
@@ -858,7 +963,7 @@ Recent evidence should update the **individual parameter distributions**, not be
 
 ---
 
-**Target Year**
+<span id="target-year" data-model-share="target year">**Target Year**</span>
 
 ```{ojs}
 //| echo: false
@@ -876,7 +981,7 @@ Until 17 November 2026 an earlier year also lowered every technology probability
 
 ---
 
-<span id="process-mode-controls"></span>**Probability of Each Process Mode** <abbr style="cursor:help;text-decoration:underline dotted;font-size:0.85em;color:#555;" title="Read each weight as your probability that this mode is the one commercial plants actually use in the projection year, i.e. the lowest-cost method that is technically feasible and permitted. By default the model does not pick the cheapest mode for you: it draws a mode for each simulated plant using these weights. (How the mode is chosen, just below, offers a cheapest-feasible alternative that ignores these weights.) The three values are normalized to sum to 100%, so only their ratios matter. E.g., Fed-batch 0.2, Perfusion 0.5, Continuous 0.3 means 20% of simulated plants use fed-batch, 50% perfusion, 30% continuous.">(?)</abbr>
+<span id="process-mode-controls" data-model-share="process mode">**Probability of Each Process Mode**</span> <abbr style="cursor:help;text-decoration:underline dotted;font-size:0.85em;color:#555;" title="Read each weight as your probability that this mode is the one commercial plants actually use in the projection year, i.e. the lowest-cost method that is technically feasible and permitted. By default the model does not pick the cheapest mode for you: it draws a mode for each simulated plant using these weights. (How the mode is chosen, just below, offers a cheapest-feasible alternative that ignores these weights.) The three values are normalized to sum to 100%, so only their ratios matter. E.g., Fed-batch 0.2, Perfusion 0.5, Continuous 0.3 means 20% of simulated plants use fed-batch, 50% perfusion, 30% continuous.">(?)</abbr>
 
 ```{ojs}
 //| echo: false
@@ -955,16 +1060,25 @@ Pure batch (single fill-and-dump) is excluded — not considered commercially vi
 
 ---
 
-**Technology Adoption by ${target_year}**
+<span id="technology-adoption-controls" data-model-share="technology adoption">**Technology Adoption by ${target_year}**</span>
 
 Probability that the selected hypothetical plant uses each cost-reducing technology by the projection year. These are scenario probabilities, not industry production shares.
+
+::: {#breakthrough-links data-model-share="the breakthrough link"}
 
 ```{ojs}
 //| echo: false
 // The technology-link choice belongs to structure_settings but is shown here, beside the
 // probabilities it links, so that it is easy to find.
-(viewof structure_settings).linkSection
+{
+  const section = (viewof structure_settings).linkSection;
+  const target = document.getElementById("breakthrough-links");
+  section.querySelector("p").append(...window.modelShareButton(target));
+  return section;
+}
 ```
+
+:::
 
 ```{=html}
 <div class="reset-button-row">
@@ -1168,7 +1282,7 @@ Insulin and transferrin are used at much lower concentrations and contribute <$0
 
 ---
 
-**Financing**
+<span id="financing-controls" data-model-share="financing">**Financing**</span>
 
 ```{ojs}
 //| echo: false
@@ -1236,7 +1350,7 @@ These two parameters together determine the **Capital Recovery Factor** (<abbr t
 
 ---
 
-**Cell Density / Media-Use Override** <abbr style="cursor:help;text-decoration:underline dotted;font-size:0.85em;color:#555;" title="In the default model, cell density is not a free slider — it is sampled automatically from mode-specific ranges (fed-batch: 1–6 g dry/L; perfusion: 6–30; continuous: 10–40, i.e. 5–30, 30–150 and 50–200 g wet/L at 20% solids) based on the process mode probabilities above. This reflects the fact that density is physically determined by operating mode, not independently chosen. Enable 'Override' below to set density ranges directly — useful if you have a specific bioreactor configuration in mind.">(?)</abbr>
+<span id="density-and-media-use" data-model-share="cell density and media use">**Cell Density / Media-Use Override**</span> <abbr style="cursor:help;text-decoration:underline dotted;font-size:0.85em;color:#555;" title="In the default model, cell density is not a free slider — it is sampled automatically from mode-specific ranges (fed-batch: 1–6 g dry/L; perfusion: 6–30; continuous: 10–40, i.e. 5–30, 30–150 and 50–200 g wet/L at 20% solids) based on the process mode probabilities above. This reflects the fact that density is physically determined by operating mode, not independently chosen. Enable 'Override' below to set density ranges directly — useful if you have a specific bioreactor configuration in mind.">(?)</abbr>
 
 ```{ojs}
 //| echo: false
@@ -1341,15 +1455,25 @@ viewof media_turnover_hi = Inputs.range([1, 10], {
 
 ```{ojs}
 //| echo: false
-// URL state writer: serialize every viewof value that DIFFERS FROM ITS
-// DEFAULT into ?key=val pairs, then debounce-write to the URL via
-// history.replaceState. Critical invariant: if every slider is at its
-// default, the URL stays bare (pathname + hash only) — no query string.
-// This is required so Hypothes.is can find annotations on the canonical
-// bare URL; a polluted URL breaks annotation lookup for every visitor.
-// The writer depends on every viewof name below so OJS re-runs it
-// whenever any input changes. Reads nothing from urlParams.
+// Read the live controls before copying a link, including changes that have not
+// reached the Observable graph or the debounced address-bar update yet.
 {
+  const controls = {
+    simpleMode: viewof simpleMode, blending_share: viewof blending_share, filler_cost: viewof filler_cost,
+    include_capex: viewof include_capex, include_fixed_opex: viewof include_fixed_opex,
+    include_downstream: viewof include_downstream, include_harvest_dewater: viewof include_harvest_dewater,
+    cdmo_mode: viewof cdmo_mode, cdmo_toll_p5: viewof cdmo_toll_p5, cdmo_toll_p95: viewof cdmo_toll_p95,
+    bundled_media: viewof bundled_media, bundled_media_p5: viewof bundled_media_p5, bundled_media_p95: viewof bundled_media_p95,
+    plant_capacity: viewof plant_capacity, uptime: viewof uptime, maturity: viewof maturity, target_year: viewof target_year,
+    p_fedbatch: viewof p_fedbatch, p_perfusion: viewof p_perfusion, p_continuous: viewof p_continuous,
+    override_mode_constraints: viewof override_mode_constraints,
+    p_hydro: viewof p_hydro, p_recfactors: viewof p_recfactors, gf_progress: viewof gf_progress, p_supp_protein: viewof p_supp_protein,
+    wacc_lo: viewof wacc_lo, wacc_hi: viewof wacc_hi, asset_life_lo: viewof asset_life_lo, asset_life_hi: viewof asset_life_hi,
+    density_lo: viewof density_lo, density_hi: viewof density_hi,
+    media_turnover_lo: viewof media_turnover_lo, media_turnover_hi: viewof media_turnover_hi
+  };
+  const priorsControl = viewof expert_priors_adv;
+  const structureControl = viewof structure_settings;
   // Hard-coded defaults must stay in sync with each Inputs.range() /
   // Inputs.toggle() declaration above and with the reset_adoption button.
   const defaults = {
@@ -1367,48 +1491,50 @@ viewof media_turnover_hi = Inputs.range([1, 10], {
     media_turnover_lo: 0.5, media_turnover_hi: 3.0
   };
 
-  const state = {
-    ...structure_settings,
-    ...Object.fromEntries(Object.entries(expert_priors_adv).map(([k, v]) => [`ep_${k}`, v])),
-    simpleMode, blending_share, filler_cost,
-    include_capex, include_fixed_opex, include_downstream, include_harvest_dewater,
-    cdmo_mode, cdmo_toll_p5, cdmo_toll_p95,
-    bundled_media, bundled_media_p5, bundled_media_p95,
-    plant_capacity, uptime, maturity, target_year,
-    p_fedbatch, p_perfusion, p_continuous, override_mode_constraints,
-    p_hydro, p_recfactors, gf_progress, p_supp_protein,
-    wacc_lo, wacc_hi, asset_life_lo, asset_life_hi,
-    density_lo, density_hi, media_turnover_lo, media_turnover_hi
-  };
-
-  const usp = new URLSearchParams();
-  let hasDiff = false;
-  for (const [k, v] of Object.entries(state)) {
-    const def = defaults[k];
-    let matches;
-    if (typeof v === "boolean") matches = (v === def);
-    else if (typeof v === "number") matches = Math.abs(v - def) < 1e-9;
-    else matches = (v === def);
-
-    if (!matches) {
-      hasDiff = true;
-      if (typeof v === "boolean") usp.set(k, v ? "1" : "0");
-      else if (typeof v === "number" && Number.isFinite(v)) usp.set(k, String(v));
-      else if (typeof v === "string") usp.set(k, v);
+  function scenarioQuery() {
+    const state = {
+      ...structureControl.value,
+      ...Object.fromEntries(Object.entries(priorsControl.value).map(([k, v]) => [`ep_${k}`, v])),
+      ...Object.fromEntries(Object.entries(controls).map(([k, control]) => [k, control.value]))
+    };
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(state)) {
+      if (typeof value === "boolean" && value !== defaults[key]) query.set(key, value ? "1" : "0");
+      if (typeof value === "number" && Number.isFinite(value) && Math.abs(value - defaults[key]) >= 1e-9)
+        query.set(key, String(value));
+      if (typeof value === "string" && value !== defaults[key]) query.set(key, value);
     }
+    return query;
   }
 
-  if (window._urlWriteTimer) clearTimeout(window._urlWriteTimer);
-  window._urlWriteTimer = setTimeout(() => {
-    try {
-      const newUrl = hasDiff
-        ? (location.pathname + "?" + usp.toString() + location.hash)
-        : (location.pathname + location.hash);
-      history.replaceState(null, "", newUrl);
-    } catch (e) {
-      console.warn("URL state update failed:", e);
-    }
-  }, 300);
+  window.cmShareQuery = () => {
+    const query = scenarioQuery();
+    query.set("tech_link", structureControl.value.tech_link);
+    return query;
+  };
+
+  // Keep the default address bare so Hypothes.is finds the canonical page.
+  let timer;
+  function scheduleUrlUpdate() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const url = new URL(location.href);
+      url.search = scenarioQuery();
+      try {
+        history.replaceState(null, "", url);
+      } catch (e) {
+        console.warn("URL state update failed:", e);
+      }
+    }, 300);
+  }
+  const inputs = [...Object.values(controls), priorsControl, structureControl];
+  for (const input of inputs) input.addEventListener("input", scheduleUrlUpdate);
+  invalidation.then(() => {
+    clearTimeout(timer);
+    for (const input of inputs) input.removeEventListener("input", scheduleUrlUpdate);
+  });
+  scheduleUrlUpdate();
+  window.dispatchEvent(new Event("cm-parameters-ready"));
 
   // Return an invisible empty element instead of `null` — when an OJS cell
   // returns null/undefined, the cell renders the literal text "null" in the
@@ -1419,11 +1545,26 @@ viewof media_turnover_hi = Inputs.range([1, 10], {
 
 ```{ojs}
 //| echo: false
-// Expert priors — collapsible panel for the three biggest cost drivers
 modelControls = import(new URL("./model-controls.mjs", window.location.href).href)
+```
+
+::: {#custom-priors data-model-share="custom expert priors"}
+
+```{ojs}
+//| echo: false
 viewof expert_priors_adv = modelControls.expertPriorControl(new URLSearchParams(urlParams))
+```
+
+:::
+
+::: {#structural-stress-tests data-model-share="structural stress tests"}
+
+```{ojs}
+//| echo: false
 viewof structure_settings = modelControls.structuralControl(new URLSearchParams(urlParams))
 ```
+
+:::
 
 :::
 
@@ -1575,7 +1716,7 @@ stats = {
 }
 ```
 
-### Results Summary
+### Results Summary {#results-summary .model-share-result}
 
 ::: {.callout-important collapse="true"}
 ## Corrections, 9 November 2026 (engine `2026-11-09.1`)
@@ -1689,7 +1830,7 @@ ${basisLabels.dry ? html`<strong>Two numbers, one cost.</strong> Dry cell mass i
       warnings: results.warnings,
       generated_at: new Date().toISOString(),
       dashboard_url: window.location.origin + window.location.pathname,
-      shareable_link: window.location.href,
+      shareable_link: window.modelShareUrl(),
       parameters: {
         simpleMode, blending_share, filler_cost,
         include_capex, include_fixed_opex, include_downstream, include_harvest_dewater,
@@ -1760,14 +1901,8 @@ ${basisLabels.dry ? html`<strong>Two numbers, one cost.</strong> Dry cell mass i
     setTimeout(() => { statusEl.textContent = ""; }, 2200);
   }
 
-  container.querySelector("[data-btn=copy]").addEventListener("click", () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(window.location.href)
-        .then(() => flash("✓ Link copied to clipboard"))
-        .catch(() => flash("× Clipboard denied — copy the URL from the address bar", false));
-    } else {
-      flash("× Clipboard API unavailable — copy the URL from the address bar", false);
-    }
+  container.querySelector("[data-btn=copy]").addEventListener("click", async () => {
+    if (await window.copyModelLink(window.modelShareUrl("results-summary"))) flash("✓ Link copied to clipboard");
   });
   container.querySelector("[data-btn=csv]").addEventListener("click", () => {
     try { downloadCSV(); flash("✓ CSV downloaded"); }
@@ -1782,9 +1917,9 @@ ${basisLabels.dry ? html`<strong>Two numbers, one cost.</strong> Dry cell mass i
 }
 ```
 
-*Tip: the URL in your address bar updates live as you move sliders, so the "Copy shareable link" button always reflects the scenario you're currently viewing.*
+*Use “Copy link” beside a parameter group or result to share that spot with your current settings.*
 
-### Cost Distribution
+### Cost Distribution {#cost-distribution .model-share-result}
 
 ```{ojs}
 //| echo: false
@@ -2009,7 +2144,7 @@ The **width** of the distribution shows uncertainty. Narrow = confident. Wide = 
 }
 ```
 
-### Probability Thresholds
+### Probability Thresholds {#probability-thresholds .model-share-result}
 
 These percentages answer: "What's the chance that production costs fall below key price points?" — based on the parameter distributions you've set above. On the default dry basis the price points apply to a kg of **hybrid product**: 25% cultivated cells (counted at chicken-meat moisture, 27.5% solids) and 75% plant-based ingredients at \$3/kg, both adjustable in the sidebar. Each card also gives the same price point per kg dry cell mass. These are ingredient costs; forming, packaging and margins are excluded. If you switch *Structural stress tests → Cost basis* to wet, the price points (\$10 to \$100) apply per kg of wet cell biomass instead, as they did before October 26, 2026.
 
@@ -2038,7 +2173,7 @@ These percentages answer: "What's the chance that production costs fall below ke
 }
 ```
 
-### Cost Breakdown
+### Cost Breakdown {#cost-breakdown .model-share-result}
 
 **Where does the cost come from?** This chart shows the **mean** contribution of each cost component across all 30,000 simulations (mean, not median — skewed components like growth factors will appear larger here than at the median). The largest bars are the cost drivers to focus on — these are where technological progress or parameter uncertainty has the most impact. [How each component is calculated →](docs.html#total-unit-cost)
 
@@ -2144,7 +2279,7 @@ These percentages answer: "What's the chance that production costs fall below ke
 The relative sizes shift dramatically based on technology adoption assumptions.
 </details>
 
-### Component Distributions
+### Component Distributions {#component-distributions .model-share-result}
 
 <details>
 <summary>Show per-component distributions (click to expand)</summary>
@@ -2248,7 +2383,7 @@ html`<div style="display:flex; gap:2rem; flex-wrap:wrap; font-size:0.95em; paddi
 
 </details>
 
-### Sensitivity analysis (tornado chart): association under the current uncertainty model {#sensitivity-analysis-tornado-chart}
+### Sensitivity analysis (tornado chart): association under the current uncertainty model {#sensitivity-analysis-tornado-chart .model-share-result}
 
 Which parameters have the most impact on the final cost? Each bar shows the **dollar swing** in mean unit cost between simulations where the parameter is in its top 10% versus its bottom 10%. Larger bars indicate stronger associations under the selected assumptions. This is one of several ways to ask the question, and not the most robust one; the [sensitivity methods page](sensitivity.qmd) explains what the bars do and do not measure and compares alternatives on the same scenario.
 
@@ -2335,7 +2470,7 @@ sensitivityMethods = import(new URL("./sensitivity-methods.mjs", window.location
 </p>
 ```
 
-### Structural comparison {#structural-comparison}
+### Structural comparison {#structural-comparison .model-share-result}
 
 These runs keep your other inputs and seed (42) fixed. Each row changes one structural choice relative to your selected scenario. Fresh-media endpoints and GF concentration use the values in **Structural stress tests**. Comparisons reflect those provisional inputs as well as model form; they are not empirical validation or a variance decomposition. Overrides may make a comparison inactive; see the notes column.
 
@@ -2387,7 +2522,7 @@ html`<div class="structural-comparison-table">
 
 [Why these alternatives, and what remains unmodeled](review-response-2026-09.qmd#structures).
 
-### Industry Maturity Deep Dive
+### Industry Maturity Deep Dive {#industry-maturity-deep-dive .model-share-result}
 
 The **maturity factor** is a continuous variable ranging from 0 (nascent industry) to 1 (fully mature) that correlates multiple model inputs. It is not binary — intermediate values represent partial industry development. Higher maturity means:
 

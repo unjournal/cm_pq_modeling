@@ -9,11 +9,11 @@ format:
         <script src="https://hypothes.is/embed.js" async></script>
 ---
 
-*Written by Claude (AI) with David Reinstein, 17 November 2026. Every number on this page is read from [`five-drivers-2026-11-17.json`](five-drivers-2026-11-17.json), which `scripts/five-drivers.mjs` computes from the current model (1,000,000 simulated worlds). Not yet reviewed by engineers or cell-culture experts.*
+*Written by Claude (AI) with David Reinstein, 17 November 2026. Simulation figures are from [`five-drivers-2026-12-04.json`](five-drivers-2026-12-04.json), which `scripts/five-drivers.mjs` computes from the model (1,000,000 simulated worlds). Not yet reviewed by engineers or cell-culture experts.*
 
 ```{ojs}
 //| echo: false
-fd = FileAttachment("five-drivers-2026-11-17.json").json()
+fd = FileAttachment("five-drivers-2026-12-04.json").json()
 money = v => v >= 100 ? `$${Math.round(v).toLocaleString("en-US")}` : v >= 10 ? `$${v.toFixed(0)}` : v >= 1 ? `$${(Math.round(v * 100 + 1e-6) / 100).toFixed(2)}` : `$${v.toFixed(v < 0.01 ? 3 : 2)}`
 share = v => v === 0 ? "none" : v < 0.01 ? `${(100 * v).toFixed(2)}%` : `${(100 * v).toFixed(0)}%`
 oneIn = v => `about 1 in ${(Math.round(1 / v / 100) * 100).toLocaleString("en-US")}`
@@ -153,16 +153,19 @@ So the developments that matter are few: **a dense production process (perfusion
 
 </details>
 
-<details><summary><strong>Do the breakthroughs arrive together?</strong></summary>
+### Do the breakthroughs arrive together? {#breakthrough-links}
+
+The model assigns separate chances to cheaper hydrolysate medium, cheaper growth factors and affordable food-grade supplemental proteins. A stronger link makes these breakthroughs more likely to succeed together or fall short together. The model starts with a moderate link. At the default maturity, the overall chance of each breakthrough is the percentage you enter. The link changes how often those successes coincide. The two protein breakthroughs may be more closely linked because they share some suppliers and scale-up costs. Hydrolysates face separate supply and consistency constraints. [Open the breakthrough link in the Advanced Model](index.html?tech_link=0.3#breakthrough-links) or [read the evidence and assumptions](docs.qmd#technology-breakthrough-dependence).
+
+<details><summary><strong>Compare the settings</strong></summary>
 
 ```{ojs}
 //| echo: false
 {
   const L = Object.fromEntries(fd.link_scenarios.map(x => [x.tech_link, x]));
-  return html`<p>If hydrolysate medium works, are cheap growth factors more likely to work too? The model's current default says almost not at all. An optional setting on the <a href="index.html">Advanced model</a> (under <em>Technology Adoption</em>) links them. It is offered for comment and may become the default.</p>
-  <table style="border-collapse:collapse;font-size:0.95em">
-  <thead><tr><th style="${headStyle};text-align:left">Setting</th><th style="${headStyle}">Chance of cheap growth factors, in worlds where hydrolysates work</th><th style="${headStyle}">Share of worlds under $36</th></tr></thead>
-  <tbody>${[["maturity", "Current default (almost no link)"], ["0.3", "Moderate link (0.3)"], ["0.6", "Strong link (0.6)"]].map(([k, name]) => html`<tr><td style="${cellStyle};text-align:left">${name}</td><td style="${cellStyle}">${Math.round(100 * L[k].p_cheap_gf_given_hydrolysates)}%</td><td style="${cellStyle}">${(100 * L[k].share_under36).toFixed(3)}%</td></tr>`)}</tbody></table>
+  return html`<table style="border-collapse:collapse;font-size:0.95em">
+  <thead><tr><th style="${headStyle};text-align:left">Setting</th><th style="${headStyle}">Chance of cheap growth factors, in worlds where hydrolysates work</th><th style="${headStyle}">Share under $36 per kg dry</th></tr></thead>
+  <tbody>${[["0", "Independent breakthroughs (0)"], ["maturity", "Original maturity link"], ["0.3", "Moderate link (0.3, default)"], ["0.6", "Strong link (0.6)"]].map(([k, name]) => html`<tr><td style="${cellStyle};text-align:left">${name}</td><td style="${cellStyle}">${Math.round(100 * L[k].p_cheap_gf_given_hydrolysates)}%</td><td style="${cellStyle}">${(100 * L[k].share_under36).toFixed(3)}%</td></tr>`)}</tbody></table>
   <p style="font-size:0.9em;color:#555">The effect on cost is modest, because getting under $36 depends mainly on medium use, medium price and plant costs all being low at once, and those are not yet linked to each other or to the breakthroughs. A fuller proposal is on the <a href="bates-rebuild.html#linked-uncertainties">notes page</a>.</p>`;
 }
 ```
@@ -218,7 +221,7 @@ html`<ol>
 - plant running costs (the largest cost in the cheapest worlds);
 - the probabilities that hydrolysate medium, cheap growth factors and food-grade proteins work by 2036 (75%, 50% and 70%);
 - the favourable ends of the ranges for nutrient yield and medium price, which Alex's literature review finds more optimistic than the published evidence supports;
-- how strongly good outcomes are assumed to arrive together (the "maturity" factor, explained in the [technical reference](docs.qmd#maturity-factor)).
+- how strongly good outcomes are assumed to arrive together ([breakthrough link and maturity](docs.qmd#technology-breakthrough-dependence)).
 
 **What that means.** The share of worlds that come out cheap depends mostly on how far those favourable ends reach and on whether they happen together. Neither has been asked of experts yet. Treat the model as a way to see what would have to go right, and how much, rather than as a prediction. The next step is to ask experts about the five numbers directly, and about the handful of breakthroughs behind them.
 

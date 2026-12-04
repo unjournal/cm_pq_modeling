@@ -46,7 +46,7 @@ const rows = [];
 // The rebuild started from the main model as it stood on 9 November 2026 (engine 2026-11-09.1). Since engine
 // 2026-11-17.1 the main model includes two of the rebuild's corrections; OLD switches them back off so the
 // one-change-at-a-time rows stay paired with the rebuild's 'original settings'.
-const OLD = {maturity_centre: 0.5, medium_choice: 'hydrolysate'};
+const OLD = {maturity_centre: 0.5, medium_choice: 'hydrolysate', tech_link: 'maturity'};
 rows.push(row('Unjournal engine, 9 November settings', UJ.simulate(n, seed, OLD).unit_cost));
 // How much does the shared 'maturity' link matter? Same model with one independent maturity draw per channel.
 const indep = UJ.simulate(n, seed, {...OLD, dependence_mode: 'independent_maturity'});

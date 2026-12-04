@@ -7,12 +7,15 @@ project:
     - sensitivity-methods.mjs
     - review-2026-09-17-audit.json
     - sensitivity-shapley-2026-09.json
+    - sensitivity-shapley-2026-12-04.json
     - cm-model-critique-revision-briefing-2026-09-17-ai-narration.mp3
     - process_overview.mp3
     - archive/**
     - alt/**
     - bates-rebuild-comparison-2026-11-17.json
+    - bates-rebuild-comparison-2026-12-04.json
     - five-drivers-2026-11-17.json
+    - five-drivers-2026-12-04.json
     - osullivan-tea-2026-11-24.json
     - inclusion-rate-2026-12-02.json
     - llms.txt

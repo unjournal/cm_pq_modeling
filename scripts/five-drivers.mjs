@@ -143,8 +143,8 @@ const behind = {
 
 // --- Optional link between the yes/no technologies (engine parameter tech_link).
 const link_scenarios = ['maturity', '0', '0.3', '0.6'].map(t => {
-  const lr = t === 'maturity' ? r : simulate(n, seed, {tech_link: t});
-  let h = 0, both = 0, all3 = 0;
+  const lr = t === DEFAULT_PARAMS.tech_link ? r : simulate(n, seed, {tech_link: t});
+  let h = 0, both = 0;
   for (let i = 0; i < n; i++) { const a = lr.is_hydro_samples[i], b = lr.is_recf_cheap_samples[i]; h += a; if (a && b) both++; }
   return {tech_link: t, median: med(lr.unit_cost), share_under36: lr.unit_cost.filter(v => v < 36).length / n,
     share_under100: lr.unit_cost.filter(v => v < 100).length / n, p_cheap_gf_given_hydrolysates: both / h, p_hydrolysates: h / n};

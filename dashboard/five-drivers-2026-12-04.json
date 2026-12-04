@@ -1,0 +1,287 @@
+{
+ "generated": "2026-12-04",
+ "engine": "2026-12-04.1",
+ "n": 1000000,
+ "seed": 42,
+ "identity": "cost = litres × (medium price + growth-factor cost per litre) + running costs + capital charge; all per kg dry cell mass, including the allowance for losses and failed runs",
+ "identity_max_relative_error": 6.993179870346126e-16,
+ "running_includes": "supplemental proteins, utilities and consumables, fixed costs (labour, maintenance, overhead)",
+ "total": {
+  "p10": 98.3658886094066,
+  "p50": 268.41895599253115,
+  "p90": 1110.2886310072925
+ },
+ "price_lines": [
+  {
+   "label": "Parity with chicken on Alex Bates's page ($12 per kg of dry cells)",
+   "dry": 12,
+   "all_cell_meat": 3.3000000000000003,
+   "hybrid": 3.075,
+   "hybrid_low_share": 3.0300000000000002,
+   "share_of_worlds_below": 0
+  },
+  {
+   "label": "Hybrid product at the wholesale price of chicken ($3.50 per kg)",
+   "dry": 18.18181818181818,
+   "all_cell_meat": 5,
+   "hybrid": 3.5,
+   "hybrid_low_share": 3.2,
+   "share_of_worlds_below": 0.000001
+  },
+  {
+   "label": "Upper edge of Alex's price-competitive zone ($36 per kg of dry cells)",
+   "dry": 36,
+   "all_cell_meat": 9.9,
+   "hybrid": 4.725,
+   "hybrid_low_share": 3.6900000000000004,
+   "share_of_worlds_below": 0.000691
+  },
+  {
+   "label": "Main page threshold card: hybrid product at $5 per kg",
+   "dry": 40,
+   "all_cell_meat": 11,
+   "hybrid": 5,
+   "hybrid_low_share": 3.8000000000000003,
+   "share_of_worlds_below": 0.001424
+  },
+  {
+   "label": "Main page threshold card: hybrid product at $10 per kg",
+   "dry": 112.72727272727272,
+   "all_cell_meat": 31,
+   "hybrid": 10,
+   "hybrid_low_share": 5.800000000000001,
+   "share_of_worlds_below": 0.141937
+  },
+  {
+   "label": "Main page threshold card: hybrid product at $25 per kg",
+   "dry": 330.9090909090909,
+   "all_cell_meat": 91,
+   "hybrid": 25,
+   "hybrid_low_share": 11.8,
+   "share_of_worlds_below": 0.583912
+  },
+  {
+   "label": "The model's median world",
+   "dry": 268.41895599253115,
+   "all_cell_meat": 73.81521289794607,
+   "hybrid": 20.703803224486517,
+   "hybrid_low_share": 10.081521289794608,
+   "share_of_worlds_below": 0.5
+  }
+ ],
+ "low_cell_share": 0.1,
+ "floor": {
+  "note": "plant running costs + capital charge per kg dry: the cost if medium and growth factors were free",
+  "p10": 27.66810861470811,
+  "p50": 50.191142707135704,
+  "p90": 116.91427978317412,
+  "share_of_worlds_below": {
+   "12": 0.000762,
+   "18": 0.014547,
+   "36": 0.234094
+  },
+  "under36": {
+   "floor_median": 18.658885451347526,
+   "total_median": 33.00284984767813
+  }
+ },
+ "behind": {
+  "note": "share of the spread (variance of the logarithm) in each number accounted for by one underlying input, taken alone; shares need not add to 100%",
+  "litres": {
+   "process_used": 0.45400718432751486,
+   "cell_density": 0.6125951039658004,
+   "nutrient_yield": 0.1267087272554893,
+   "medium_use_multiplier": 0.1353636128409378,
+   "nutrient_floor_sets_medium_use_in_share_of_worlds": 0.379555
+  },
+  "medium_price": {
+   "hydrolysates_usable": 0.3596320673281253,
+   "hydrolysate_share_of_worlds": 0.750355,
+   "median_if_usable": 0.5399433919334337,
+   "median_if_not": 1.2693315675930432
+  },
+  "gf_per_litre": {
+   "cheap_growth_factors_exist": 0.7474497658791681,
+   "cheap_share_of_worlds": 0.499662,
+   "median_if_cheap": 0.004642877279440093,
+   "median_if_not": 0.5810287283632394
+  },
+  "total_cost": {
+   "hydrolysates_usable": 0.0835991182671369,
+   "cheap_growth_factors_exist": 0.15524696311432754,
+   "process_used": 0.22590139266132048
+  }
+ },
+ "by_process": {
+  "fedbatch": {
+   "share_of_worlds": 0.200529,
+   "litres_median": 580.0931760810445,
+   "density_median": 2.4512568949706637,
+   "total_median": 660.8604616915982,
+   "share_under36": 0.00001
+  },
+  "perfusion": {
+   "share_of_worlds": 0.499384,
+   "litres_median": 201.05332432904294,
+   "density_median": 13.418479706825835,
+   "total_median": 251.56220128716217,
+   "share_under36": 0.00032
+  },
+  "continuous": {
+   "share_of_worlds": 0.300087,
+   "litres_median": 123.73521079462847,
+   "density_median": 20.016197270065092,
+   "total_median": 175.7163214788609,
+   "share_under36": 0.00176
+  }
+ },
+ "link_scenarios": [
+  {
+   "tech_link": "maturity",
+   "median": 272.1775209689471,
+   "share_under36": 0.000575,
+   "share_under100": 0.097642,
+   "p_cheap_gf_given_hydrolysates": 0.5028140962275502,
+   "p_hydrolysates": 0.749619
+  },
+  {
+   "tech_link": "0",
+   "median": 272.5030687840524,
+   "share_under36": 0.000552,
+   "share_under100": 0.097204,
+   "p_cheap_gf_given_hydrolysates": 0.49923857529570215,
+   "p_hydrolysates": 0.74991
+  },
+  {
+   "tech_link": "0.3",
+   "median": 268.41895599253115,
+   "share_under36": 0.000691,
+   "share_under100": 0.104613,
+   "p_cheap_gf_given_hydrolysates": 0.5508472656276029,
+   "p_hydrolysates": 0.750355
+  },
+  {
+   "tech_link": "0.6",
+   "median": 264.46709366046946,
+   "share_under36": 0.000826,
+   "share_under100": 0.111251,
+   "p_cheap_gf_given_hydrolysates": 0.6044326231683981,
+   "p_hydrolysates": 0.750436
+  }
+ ],
+ "drivers": {
+  "litres": {
+   "label": "Litres of medium per kg of dry cells",
+   "unit": "L per kg dry"
+  },
+  "medium_price": {
+   "label": "Price of medium",
+   "unit": "$ per litre"
+  },
+  "gf_per_litre": {
+   "label": "Growth-factor cost",
+   "unit": "$ per litre of medium"
+  },
+  "running": {
+   "label": "Plant running costs",
+   "unit": "$ per kg dry"
+  },
+  "capital": {
+   "label": "Capital charge",
+   "unit": "$ per kg dry"
+  }
+ },
+ "lines": {
+  "medium": "Medium",
+  "growth_factors": "Growth factors",
+  "running": "Plant running costs",
+  "capital": "Capital charge"
+ },
+ "summary": {
+  "all": {
+   "worlds": 1000000,
+   "share_of_worlds": 1,
+   "total_median": 268.41895599253115,
+   "drivers": {
+    "litres": 204.43824323326982,
+    "medium_price": 0.6438987735977254,
+    "gf_per_litre": 0.051914358240759864,
+    "running": 29.816156883985844,
+    "capital": 16.75259328826771
+   },
+   "lines_median": {
+    "medium": 138.671015766455,
+    "growth_factors": 11.497297085944613,
+    "running": 29.816156883985844,
+    "capital": 16.75259328826771
+   },
+   "lines_share_of_mean": {
+    "medium": 0.4444906108767145,
+    "growth_factors": 0.4304954488741761,
+    "running": 0.056130443783073976,
+    "capital": 0.06888349646604919
+   }
+  },
+  "under100": {
+   "worlds": 104613,
+   "share_of_worlds": 0.104613,
+   "total_median": 80.12928947190927,
+   "drivers": {
+    "litres": 90.44782793762614,
+    "medium_price": 0.3849769797517129,
+    "gf_per_litre": 0.006511585462555211,
+    "running": 25.643559773421288,
+    "capital": 7.641464414397825
+   },
+   "lines_median": {
+    "medium": 36.87124006043454,
+    "growth_factors": 0.6301165820328503,
+    "running": 25.643559773421288,
+    "capital": 7.641464414397825
+   },
+   "lines_share_of_mean": {
+    "medium": 0.4866881309376098,
+    "growth_factors": 0.04438977556535738,
+    "running": 0.3403186650196532,
+    "capital": 0.12860342847738282
+   }
+  },
+  "under36": {
+   "worlds": 691,
+   "share_of_worlds": 0.000691,
+   "total_median": 33.00284984767813,
+   "drivers": {
+    "litres": 50.48631666759921,
+    "medium_price": 0.23779935721931977,
+    "gf_per_litre": 0.0044921475596016065,
+    "running": 14.415116435478113,
+    "capital": 3.4795210118371296
+   },
+   "lines_median": {
+    "medium": 12.300340899511983,
+    "growth_factors": 0.2360704656450491,
+    "running": 14.415116435478113,
+    "capital": 3.4795210118371296
+   },
+   "lines_share_of_mean": {
+    "medium": 0.3859378261728503,
+    "growth_factors": 0.022781993965246074,
+    "running": 0.4628424965320768,
+    "capital": 0.12843768332982763
+   }
+  }
+ },
+ "spread_removed_when_held_at_median": {
+  "litres": 0.45207146461247893,
+  "medium_price": 0.1540193751476946,
+  "gf_per_litre": 0.3303839820744895,
+  "running": 0.008417759886803489,
+  "capital": 0.04872057256611173
+ },
+ "note": "spread = variance of log cost across all simulated worlds; the shares need not add to 100% because the numbers multiply and add.",
+ "hybrid_convention": {
+  "cell_inclusion_rate": 0.25,
+  "filler_cost": 3,
+  "target_solids_fraction": 0.275
+ }
+}

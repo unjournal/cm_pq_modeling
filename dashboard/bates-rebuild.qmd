@@ -9,7 +9,7 @@ format:
         <script src="https://hypothes.is/embed.js" async></script>
 ---
 
-*Drafted by Claude (AI) for David Reinstein on 17 November 2026, from Alex Bates's model page (file v0.9.7) and literature review (16 November 2026). Not yet reviewed by Alex. Numbers on this page are read from [`bates-rebuild-comparison-2026-11-17.json`](bates-rebuild-comparison-2026-11-17.json), produced by `scripts/compare-bates-rebuild.mjs` (1,000,000 simulated worlds, seed 42).*
+*Drafted by Claude (AI) for David Reinstein on 17 November 2026, from Alex Bates's model page (file v0.9.7) and literature review (16 November 2026). Not yet reviewed by Alex. Numbers on this page are read from [`bates-rebuild-comparison-2026-12-04.json`](bates-rebuild-comparison-2026-12-04.json), produced by `scripts/compare-bates-rebuild.mjs` (1,000,000 simulated worlds, seed 42).*
 
 ::: {.callout-tip appearance="simple"}
 **New to this, or finding it a lot to take in?** Start with the short [plain-language guide](guide.qmd): the cost in five numbers, how to read the price lines, and how far to trust the model.
@@ -19,7 +19,7 @@ format:
 
 ```{ojs}
 //| echo: false
-cmp = FileAttachment("bates-rebuild-comparison-2026-11-17.json").json()
+cmp = FileAttachment("bates-rebuild-comparison-2026-12-04.json").json()
 row = name => { const r = cmp.rows.find(x => x.name.startsWith(name)); if (!r) throw new Error(`No row ${name}`); return r; }
 pct = v => v === 0 ? "0%" : v < 0.01 ? `${(100 * v).toFixed(3)}%` : `${(100 * v).toFixed(1)}%`
 usd = v => `$${Math.round(v).toLocaleString("en-US")}`
@@ -170,7 +170,7 @@ Replace the single nudge with a few named drivers, each affecting the inputs it 
 
 Technically, a Gaussian copula: each input keeps exactly the distribution entered, and its draw is correlated with one or two drivers through a loading between 0 (independent) and 1. A yes/no technology becomes a threshold on a correlated normal draw, so its probability stays as entered. Because the averages don't move, there is no double counting; only the co-occurrence changes.
 
-A first step in this direction is now available in the main model as an option (engine `2026-11-17.2`, off by default): a single correlation that links the three yes-or-no technologies, set under *Technology Adoption* on the [Advanced page](index.qmd). It does not yet link the process or the continuous inputs, and its effect on the share of cheap worlds is modest; the figures are in the [guide](guide.qmd).
+The main model uses a common, moderate link for the three yes-or-no technologies by default. Change it under [Technology Adoption in the Advanced Model](index.html#breakthrough-links). Process feasibility is separate. The [guide](guide.qmd#breakthrough-links) compares the effect on the share of low-cost worlds.
 
 Direction of the effect: favourable inputs that tend to arrive together fatten the joint tail, so price-competitive worlds would probably become more common than under independence, by an amount that depends on the loadings. Those loadings should be elicited, or shown as scenarios (say 0, 0.3 and 0.6). Gene editing may also carry its own regulatory and consumer-acceptance risk, which could be a separate yes/no input. Alex's literature review reaches a similar view: the cell line is the main common cause, and the correlations should be elicited as conditional probabilities.
 
@@ -221,6 +221,6 @@ Effect of two of its suggestions on the rebuild's own share under \$36/kg dry: o
 
 - Two hosted versions, both built by `scripts/host-bates-rebuild.mjs` with Alex's model logic and inputs unchanged: [`alt/bates-rebuild-v0.9.7-as-shared.html`](alt/bates-rebuild-v0.9.7-as-shared.html) (typeface matched to this site, a host bar and Hypothes.is) and [`alt/bates-rebuild-v0.9.7.html`](alt/bates-rebuild-v0.9.7.html), "first-pass edits": the same plus host notes and explanations, and minor wording, label and display changes made in response to comments (listed in the script). The unmodified original and the review's .docx are in the repository under `models/bates-rebuild-2026-11/`.
 - The page header reads "rebuild v0.9.4" and its engine reports 0.9.0; the file is named v0.9.7.
-- Comparison: `node scripts/compare-bates-rebuild.mjs 1000000 42 > dashboard/bates-rebuild-comparison-2026-11-17.json` (about 4 minutes).
+- Comparison: `node scripts/compare-bates-rebuild.mjs 1000000 42 > dashboard/bates-rebuild-comparison-2026-12-04.json` (about 4 minutes).
 - Discussion: comment on either page with Hypothes.is, on the Google Doc, or in the [discussion hub](https://github.com/unjournal/cm_pq_modeling/discussions/3).
 
