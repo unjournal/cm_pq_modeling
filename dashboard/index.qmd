@@ -638,9 +638,9 @@ We are open to considering alternative distributional forms (e.g., triangular, P
 
 **Reading the Results:**
 
-- **p5 (5th percentile)**: "Optimistic" - only 5% of simulations are cheaper
+- **p5 (5th percentile)**: only 5% of simulations are cheaper
 - **p50 (median)**: Middle outcome - half above, half below
-- **p95 (95th percentile)**: "Pessimistic" - 95% of simulations cheaper
+- **p95 (95th percentile)**: 95% of simulations are cheaper
 
 **The "Maturity" Correlation:**
 
@@ -1718,6 +1718,58 @@ stats = {
 
 ### Results Summary {#results-summary .model-share-result}
 
+```{ojs}
+//| echo: false
+headlineResults = import(new URL("./headline-results.mjs", window.location.href).href)
+```
+
+```{ojs}
+//| echo: false
+// Headline (decided 2 December 2026): the chance of falling below several cost levels and the
+// lower end of the distribution first, the median alongside, no optimistic/pessimistic labels.
+{
+  const c = basisLabels.chicken;
+  const levels = [...basisLabels.thresholds, c.central];
+  const s = headlineResults.headlineSummary(results, levels);
+  const pc = headlineResults.formatPercentage;
+  const what = basisLabels.dry ? "kg of hybrid product" : "wet kg";
+  const ord = q => q === 0.5 ? "Median" : `${Math.round(q * 100)}th percentile`;
+  const meatTag = () => html`<span title="${basisLabels.hybridNote}" style="cursor: help; text-decoration: underline dotted;">${basisLabels.hybrid} &#9432;</span>`;
+  const costs = (cost, tcost) => basisLabels.dry
+    ? html`<div style="font-size: 1.5rem; font-weight: 600; margin-top: 0.3rem;">$${Math.round(cost)}<span style="font-size: 0.55em; font-weight: 400;">/kg dry cell mass</span></div>
+<div style="font-size: 1.5rem; font-weight: 600;">$${modelControls.formatMeatEquivalent(tcost)}<span style="font-size: 0.55em; font-weight: 400;">/kg ${meatTag()}</span></div>`
+    : html`<div style="font-size: 1.5rem; font-weight: 600; margin-top: 0.3rem;">$${Math.round(cost)}/kg wet</div>`;
+  const probCard = d => html`<div style="border: 2px solid #2c7fb8; border-radius: 8px; padding: 0.8rem; text-align: center;">
+<div style="font-size: 0.85rem; color: #444;">Below $${d.threshold}/${what === "wet kg" ? "kg wet" : "kg"}</div>
+<div style="font-size: 1.9rem; font-weight: 700; color: #1d5f8a;">${pc(d.prob)}</div>
+${basisLabels.dry ? html`<div style="font-size: 0.75rem; color: #666;">= $${Math.round(basisLabels.toCostAxis(d.threshold))}/kg dry cell mass</div>` : ""}
+</div>`;
+  const pctCard = p => html`<div style="background: #eef3f7; border-radius: 8px; padding: 0.9rem 1rem;">
+<div style="font-size: 0.9rem; font-weight: 600; color: #333;">${ord(p.q)}</div>
+${costs(p.cost, p.threshold_cost)}
+<div style="font-size: 0.78rem; color: #555;">${p.q === 0.5 ? "Half of simulated worlds are cheaper" : `${Math.round(p.q * 100)}% of simulated worlds are cheaper`}</div>
+</div>`;
+  const chicken = s.probs[s.probs.length - 1];
+  const cards = s.probs.slice(0, -1);
+  const rateTable = basisLabels.dry ? html`<table style="font-size: 0.88em; margin: 0.4rem 0 0.2rem; border-collapse: collapse;">
+<thead><tr><th scope="col" style="text-align: left; padding: 0.2rem 0.8rem 0.2rem 0;">Share of cells in the product</th>${levels.map((t, i) => html`<th scope="col" style="text-align: right; padding: 0.2rem 0.6rem;">${i === levels.length - 1 ? `Below $${t.toFixed(2)} (chicken, wholesale)` : `Below $${t}`}</th>`)}</tr></thead>
+<tbody>${s.byRate.map(r => html`<tr style="${r.current ? "font-weight: 600;" : ""}"><td style="padding: 0.2rem 0.8rem 0.2rem 0;">${Math.round(r.rate * 100)}% cells${r.current ? " (current setting)" : ""}</td>${r.probs.map(d => html`<td style="text-align: right; padding: 0.2rem 0.6rem;">${pc(d.prob)}</td>`)}</tr>`)}</tbody>
+</table>` : "";
+  return html`<div style="margin-bottom: 1.5rem;">
+<p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. What matters most is the lower end of that range: how likely the cost is to fall below levels where cultivated meat could compete. The median is shown too.</p>
+<div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per ${what} falls below:</div>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${cards.map(probCard)}</div>
+<p style="font-size: 0.9em; margin: 0 0 1rem;" title="${basisLabels.chickenNote.replace(/"/g, '&quot;')}">Below the US wholesale price of boneless chicken (about $${c.central.toFixed(2)}/kg): <strong>${chicken.prob === 0 ? `none of the ${s.n.toLocaleString()} simulated worlds` : pc(chicken.prob)}</strong>. These are ingredient costs at the factory gate; none of the levels is a price-parity line.</p>
+${basisLabels.dry ? html`<div style="font-weight: 600; margin-bottom: 0.2rem;">The answer depends on how much of the product is cells</div>
+<p style="font-size: 0.88em; margin: 0; color: #444;">The ${Math.round(results.basis.cell_inclusion_rate * 100)}% share used above is a convention, not a finding (<a href="inclusion-rate.html">what products contain and what taste tests show</a>). The same simulated worlds, with other shares:</p>
+${rateTable}` : ""}
+<div style="font-weight: 600; margin: 1rem 0 0.4rem;">Cost at points in the range</div>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem;">${s.percentiles.map(pctCard)}</div>
+<p style="font-size: 0.88em; margin: 0.5rem 0 0; color: #444;">The upper end is long: 95% of simulated worlds cost less than $${Math.round(s.p95.cost)}/kg ${basisLabels.costShort}${basisLabels.dry ? ` ($${modelControls.formatMeatEquivalent(s.p95.threshold_cost)}/kg hybrid product)` : ""}. The <a href="#cost-distribution">full distribution</a> is charted below.</p>
+</div>`;
+}
+```
+
 ::: {.callout-important collapse="true"}
 ## Corrections, 9 November 2026 (engine `2026-11-09.1`)
 (1) Growth-factor dose was drawn independently of medium use, allowing physically impossible combinations; it now follows medium use by default (concentration × litres per kg). At the defaults (seed 42) the median moves from \$276 to \$289/kg dry, the 90th percentile from \$920 to \$1,167, the share under \$25/kg hybrid from 58.2% to 55.6% and under \$10 from 11.6% to 12.0%. (2) The note below the result cards said washing losses were not modeled; recovery losses and failed runs have been in the default since November 7. (3) Retail prices on the [demand page](demand.qmd) are now labelled as retail, with the wholesale-to-retail markup stated. [Details and before/after figures](review-response-2026-09.qmd#corrections-2026-11-09).
@@ -1746,41 +1798,9 @@ html`<div style="background: #f8f9fa; padding: 1rem 1.25rem; border-left: 4px so
 ```{ojs}
 //| echo: false
 {
-  // Dry cost and the hybrid-product cost at equal size; the wet basis shows one number.
-  // Built per card: a DOM node can only appear in one place.
-  const meatTag = () => html`<span title="${basisLabels.hybridNote}" style="cursor: help; text-decoration: underline dotted;">${basisLabels.hybrid} &#9432;</span>`;
-  const costs = (dryCost, meatCost) => basisLabels.dry
-    ? html`<h2 style="margin: 0.5rem 0 0;">$${Math.round(dryCost)}<span style="font-size: 0.55em; font-weight: 400;">/kg dry cell mass</span></h2>
-<h2 style="margin: 0 0 0.5rem;">$${modelControls.formatMeatEquivalent(meatCost)}<span style="font-size: 0.55em; font-weight: 400;">/kg ${meatTag()}</span></h2>`
-    : html`<h2 style="margin: 0.5rem 0;">$${Math.round(dryCost)}/kg wet</h2>`;
-  return html`<div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
-
-<div class="card" style="background: linear-gradient(135deg, #3498db, #2980b9); color: white; padding: 1.5rem; border-radius: 8px;">
-<h4 style="margin: 0; opacity: 0.9;">Median Cost (p50)</h4>
-${costs(stats.p50, stats.t_p50)}
-<small>${basisLabels.dry ? "" : "Per kg wet biomass at harvest. "}Half of simulations above, half below</small>
-</div>
-
-<div class="card" style="background: linear-gradient(135deg, #27ae60, #1e8449); color: white; padding: 1.5rem; border-radius: 8px;">
-<h4 style="margin: 0; opacity: 0.9;">Optimistic (p5)</h4>
-${costs(stats.p5, stats.t_p5)}
-<small>Only 5% of simulations cheaper</small>
-</div>
-
-<div class="card" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 1.5rem; border-radius: 8px;">
-<h4 style="margin: 0; opacity: 0.9;">Pessimistic (p95)</h4>
-${costs(stats.p95, stats.t_p95)}
-<small>95% of simulations cheaper</small>
-</div>
-
-</div>
-
-<div style="background: #f4f6f8; border-left: 4px solid #7f8c8d; padding: 0.8rem 1rem; margin-bottom: 0.5rem; font-size: 0.9em;">
+  // Explains the two numbers in the headline (dry cell mass and hybrid product) and other bases.
+  return html`<div style="background: #f4f6f8; border-left: 4px solid #7f8c8d; padding: 0.8rem 1rem; margin-bottom: 0.5rem; font-size: 0.9em;">
 ${basisLabels.dry ? html`<strong>Two numbers, one cost.</strong> Dry cell mass is the model's basis: it does not change with washing or dewatering and is the natural unit for nutrients. The second number is what that cost means for a product: a kg of hybrid product with ${(results.basis.cell_inclusion_rate * 100).toFixed(0)}% cultivated cells (counted at chicken-meat moisture, ${(results.basis.target_solids_fraction * 100).toFixed(1)}% solids) and the rest plant-based ingredients at $${results.basis.filler_cost}/kg. Ingredient cost only. <strong>The ${(results.basis.cell_inclusion_rate * 100).toFixed(0)}% cell share is a convention, not a finding</strong>: there is no agreed share, and some products on sale may contain nearer 10% cells.${Math.abs(results.basis.cell_inclusion_rate - 0.10) > 1e-9 ? html` With 10% cells the median would be <strong>$${modelControls.formatMeatEquivalent(modelControls.hybridCost(quantile(results.unit_cost_dry, 0.5), {...results.basis, cell_inclusion_rate: 0.10}))}/kg</strong>.` : ""} All-cell meat at chicken-meat moisture would be <strong>$${modelControls.formatMeatEquivalent(quantile(results.unit_cost_meat_equiv, 0.5))}/kg</strong> (median). Change the inclusion rate under <em>Hybrid product</em> in the sidebar.` : ""} <strong>Other bases:</strong> median <strong>$${quantile(results.unit_cost_protein, 0.5).toFixed(0)}/kg protein</strong> (${(results.basis.protein_fraction_of_solids * 100).toFixed(0)}% of dry mass) and <strong>$${quantile(results.unit_cost_wet, 0.5).toFixed(1)}/kg wet biomass</strong> at ${(results.basis.solids_fraction * 100).toFixed(0)}% solids, the headline basis before October 26, 2026.${basisLabels.dry ? "" : html` On the default dry basis: <strong>$${quantile(results.unit_cost_dry, 0.5).toFixed(0)}/kg dry cell mass</strong> and <strong>$${modelControls.formatMeatEquivalent(quantile(results.unit_cost_hybrid, 0.5))}/kg ${basisLabels.hybrid}</strong>.`} The solids and protein shares are placeholders. ${results.effective_params.include_losses ? html`Recovery losses in harvest and washing (${(results.effective_params.recovery_loss_p5 * 100).toFixed(0)}–${(results.effective_params.recovery_loss_p95 * 100).toFixed(0)}%, 5th–95th percentile) and failed runs (by process mode) are included; together they raise in-house costs per delivered kg by a median of ${((quantile(results.loss_factor_samples, 0.5) - 1) * 100).toFixed(0)}% here (switch: <em>Recovery losses and failed runs</em>).` : html`Recovery losses and failed runs are switched off in this scenario.`} Change these, or switch the headline basis, under <em>Structural stress tests</em>. <a href="docs.html#output-basis">Why the basis matters</a>
-</div>
-
-
-
 </div>`;
 }
 ```
@@ -2031,9 +2051,9 @@ Plot = import("https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm")
 **The histogram** shows the distribution of simulated production costs.
 
 - **Blue bars**: Frequency of each cost level across 30,000 simulations
-- **Green dashed line**: 5th percentile (optimistic scenario)
+- **Green dashed line**: 5th percentile
 - **Blue solid line**: Median (50th percentile)
-- **Red dashed line**: 95th percentile (pessimistic scenario)
+- **Red dashed line**: 95th percentile
 - **Dark green dotted**: \$10/kg reference (ingredient cost only; not a price-parity line)
 - **Orange dotted**: \$25/kg reference
 - **Purple dashed**: US wholesale boneless chicken, \$3.50/kg (average September 2022 to September 2026 in 2026 dollars; [USDA ERS](https://www.ers.usda.gov/data-products/livestock-and-meat-domestic-data) wholesale prices). This is the comparison point for conventional chicken: the same stage of the supply chain as the model's factory-gate cost, not the retail shelf price (about \$9.27/kg).
@@ -2106,9 +2126,9 @@ The **width** of the distribution shows uncertainty. Narrow = confident. Wide = 
   });
 
   const rows = [
-    {label: "p5 (optimistic)",   ih: ih_p5,  cdmo: cdmo_p5},
+    {label: "p5",   ih: ih_p5,  cdmo: cdmo_p5},
     {label: "p50 (median)",      ih: ih_p50, cdmo: cdmo_p50},
-    {label: "p95 (pessimistic)", ih: ih_p95, cdmo: cdmo_p95}
+    {label: "p95", ih: ih_p95, cdmo: cdmo_p95}
   ];
 
   const tbody = document.createElement("tbody");
@@ -2146,32 +2166,7 @@ The **width** of the distribution shows uncertainty. Narrow = confident. Wide = 
 
 ### Probability Thresholds {#probability-thresholds .model-share-result}
 
-These percentages answer: "What's the chance that production costs fall below key price points?" — based on the parameter distributions you've set above. On the default dry basis the price points apply to a kg of **hybrid product**: 25% cultivated cells (counted at chicken-meat moisture, 27.5% solids) and 75% plant-based ingredients at \$3/kg, both adjustable in the sidebar. Each card also gives the same price point per kg dry cell mass. These are ingredient costs; forming, packaging and margins are excluded. If you switch *Structural stress tests → Cost basis* to wet, the price points (\$10 to \$100) apply per kg of wet cell biomass instead, as they did before October 26, 2026.
-
-```{ojs}
-//| echo: false
-{
-  function card(threshold, prob, color) {
-    const borderColor = prob > 30 ? color : '#ddd';
-    const what = basisLabels.dry ? "Hybrid product" : "Cells (wet)";
-    return `<div class="card" style="border: 2px solid ${borderColor}; padding: 1rem; border-radius: 8px; text-align: center;">
-      <h5 style="margin-bottom:0.3rem;">P(${what} &lt; $${threshold}/kg${basisLabels.dry ? ` = $${Math.round(basisLabels.toCostAxis(threshold))}/kg dry` : ""})</h5>
-      <h2 style="color: ${color}; margin:0.2rem 0;">${prob.toFixed(1)}%</h2>
-      <small style="color:#555;">illustrative ingredient-cost threshold</small>
-    </div>`;
-  }
-  const colors = ['#27ae60', '#3498db', '#f39c12', '#e74c3c'];
-  const grid = `<div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0;">
-    ${stats.probs.map((d, i) => card(d.threshold, d.prob, colors[i])).join("")}
-  </div>`;
-  const c = basisLabels.chicken;
-  const share = t => results.threshold_cost.filter(x => x < t).length / results.threshold_cost.length * 100;
-  const what = basisLabels.dry ? "hybrid product" : "wet cells";
-  const fmt = p => p < 0.05 && p > 0 ? "under 0.1%" : `${p.toFixed(1)}%`;
-  const chickenLine = `<p style="font-size:0.92em; margin:-0.5rem 0 1.5rem;" title="${basisLabels.chickenNote.replace(/"/g, '&quot;')}"><strong>Compared with conventional chicken at wholesale:</strong> P(${what} &lt; $${c.central.toFixed(2)}/kg, US wholesale boneless chicken) = <strong>${fmt(share(c.central))}</strong>; across the middle 80% of monthly prices, $${c.low.toFixed(1)}–$${c.high.toFixed(1)}/kg, it is ${fmt(share(c.low))} to ${fmt(share(c.high))}. <span style="color:#666;">The $5–$50 cards are illustrative cost levels; none is a parity line. Retail chicken (about $${c.retail.toFixed(2)}/kg) is not a like-for-like comparison.</span></p>`;
-  return html([grid + chickenLine]);
-}
-```
+Since December 4, 2026 the chances of the cost falling below each level (\$5, \$10, \$25 and \$50 per kg of hybrid product, and the wholesale price of chicken) are at the top of the [Results Summary](#results-summary), with each level also given per kg of dry cell mass and at other shares of cells in the product. These are ingredient costs; forming, packaging and margins are excluded. If you switch *Structural stress tests → Cost basis* to wet, the levels (\$10 to \$100) apply per kg of wet cell biomass instead, as they did before October 26, 2026.
 
 ### Cost Breakdown {#cost-breakdown .model-share-result}
 

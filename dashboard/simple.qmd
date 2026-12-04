@@ -389,60 +389,52 @@ Each headline value is given twice: <strong>per kg of dry cell mass</strong>, th
 
 ```{ojs}
 //| echo: false
-{
-  // Dry cost and the hybrid-product cost at equal size, as on the Advanced page.
-  // Built per card: a DOM node can only appear in one place.
-  const meatTag = () => html`<span title="${modelControls.hybridNote(results_s.basis)}" style="cursor: help; text-decoration: underline dotted;">${modelControls.hybridLabel(results_s.basis)} &#9432;</span>`;
-  const small = text => html`<span style="font-size: 0.55em; font-weight: 400;">${text}</span>`;
-  const costs = (dryCost, meatCost) => html`<h2 style="margin:0.5rem 0 0;">$${Math.round(dryCost)}${small("/kg dry cell mass")}</h2>
-  <h2 style="margin:0 0 0.5rem;">$${modelControls.formatMeatEquivalent(meatCost)}${small(html`/kg ${meatTag()}`)}</h2>`;
-  return html`<div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
-
-<div style="background: linear-gradient(135deg, #3498db, #2980b9); color: white; padding: 1.5rem; border-radius: 8px;">
-  <h4 style="margin:0; opacity:0.9; font-size:0.9rem;">Median Cost (p50)</h4>
-  ${costs(stats_s.p50, stats_s.t_p50)}
-  <small>Half of simulations above, half below</small>
-</div>
-
-<div style="background: linear-gradient(135deg, #27ae60, #1e8449); color: white; padding: 1.5rem; border-radius: 8px;">
-  <h4 style="margin:0; opacity:0.9; font-size:0.9rem;">Optimistic (p5)</h4>
-  ${costs(stats_s.p5, stats_s.t_p5)}
-  <small>Only 5% of simulations cheaper</small>
-</div>
-
-<div style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 1.5rem; border-radius: 8px;">
-  <h4 style="margin:0; opacity:0.9; font-size:0.9rem;">Pessimistic (p95)</h4>
-  ${costs(stats_s.p95, stats_s.t_p95)}
-  <small>95% of simulations cheaper</small>
-</div>
-
-</div>`;
-}
+headlineResults = import(new URL("./headline-results.mjs", window.location.href).href)
 ```
-
-### Probability Thresholds
 
 ```{ojs}
 //| echo: false
+// Headline (decided 2 December 2026), as on the Advanced page: the chance of falling below
+// several cost levels and the lower end of the distribution first, the median alongside.
 {
-  function card(thresh, prob, color) {
-    const bc = prob > 30 ? color : '#ddd';
-    return `<div style="border:2px solid ${bc}; padding:0.9rem; border-radius:8px; text-align:center;">
-      <h5 style="margin:0 0 0.2rem;">P(Hybrid product &lt; $${thresh}/kg = $${Math.round(stats_s.toAxis(thresh))}/kg dry)</h5>
-      <h2 style="color:${color}; margin:0.2rem 0;">${prob.toFixed(1)}%</h2>
-      <small style="color:#666;">illustrative ingredient-cost threshold</small>
-    </div>`;
-  }
-  const colors = ['#27ae60', '#3498db', '#f39c12', '#e74c3c'];
-  const grid = `<div class="grid" style="grid-template-columns:repeat(4,1fr); gap:0.75rem; margin-bottom:1.5rem;">
-    ${stats_s.probs.map((d, i) => card(d.threshold, d.prob, colors[i])).join("")}
-  </div>`;
+  const basis = results_s.basis;
   const c = modelControls.CHICKEN_WHOLESALE;
-  const [pLow, pMid, pHigh] = stats_s.chickenProbs;
-  const fmt = p => p < 0.05 && p > 0 ? "under 0.1%" : `${p.toFixed(1)}%`;
-  const note = modelControls.chickenWholesaleNote(results_s.basis).replace(/"/g, '&quot;');
-  const chickenLine = `<p style="font-size:0.9em; margin:-0.75rem 0 1.5rem;" title="${note}"><strong>Compared with conventional chicken at wholesale:</strong> P(hybrid product &lt; $${c.central.toFixed(2)}/kg, US wholesale boneless chicken) = <strong>${fmt(pMid)}</strong> (${fmt(pLow)} to ${fmt(pHigh)} across the middle 80% of monthly prices, $${c.low.toFixed(1)}–$${c.high.toFixed(1)}/kg). <span style="color:#666;">The cards above are illustrative cost levels, not parity lines. Retail chicken (about $${c.retail.toFixed(2)}/kg) is not a like-for-like comparison. <a href="docs.html#chicken-comparison">Why wholesale →</a></span></p>`;
-  return html([grid + chickenLine]);
+  const levels = [5, 10, 25, 50, c.central];
+  const s = headlineResults.headlineSummary(results_s, levels);
+  const pc = headlineResults.formatPercentage;
+  const ord = q => q === 0.5 ? "Median" : `${Math.round(q * 100)}th percentile`;
+  const meatTag = () => html`<span title="${modelControls.hybridNote(basis)}" style="cursor: help; text-decoration: underline dotted;">${modelControls.hybridLabel(basis)} &#9432;</span>`;
+  const costs = (cost, tcost) => html`<div style="font-size: 1.5rem; font-weight: 600; margin-top: 0.3rem;">$${Math.round(cost)}<span style="font-size: 0.55em; font-weight: 400;">/kg dry cell mass</span></div>
+<div style="font-size: 1.5rem; font-weight: 600;">$${modelControls.formatMeatEquivalent(tcost)}<span style="font-size: 0.55em; font-weight: 400;">/kg ${meatTag()}</span></div>`;
+  const probCard = d => html`<div style="border: 2px solid #2c7fb8; border-radius: 8px; padding: 0.8rem; text-align: center;">
+<div style="font-size: 0.85rem; color: #444;">Below $${d.threshold}/kg</div>
+<div style="font-size: 1.9rem; font-weight: 700; color: #1d5f8a;">${pc(d.prob)}</div>
+<div style="font-size: 0.75rem; color: #666;">= $${Math.round(stats_s.toAxis(d.threshold))}/kg dry cell mass</div>
+</div>`;
+  const pctCard = p => html`<div style="background: #eef3f7; border-radius: 8px; padding: 0.9rem 1rem;">
+<div style="font-size: 0.9rem; font-weight: 600; color: #333;">${ord(p.q)}</div>
+${costs(p.cost, p.threshold_cost)}
+<div style="font-size: 0.78rem; color: #555;">${p.q === 0.5 ? "Half of simulated worlds are cheaper" : `${Math.round(p.q * 100)}% of simulated worlds are cheaper`}</div>
+</div>`;
+  const chicken = s.probs[s.probs.length - 1];
+  const [pLow, , pHigh] = stats_s.chickenProbs;
+  const note = modelControls.chickenWholesaleNote(basis).replace(/"/g, '&quot;');
+  const rateTable = html`<table style="font-size: 0.88em; margin: 0.4rem 0 0.2rem; border-collapse: collapse;">
+<thead><tr><th scope="col" style="text-align: left; padding: 0.2rem 0.8rem 0.2rem 0;">Share of cells in the product</th>${levels.map((t, i) => html`<th scope="col" style="text-align: right; padding: 0.2rem 0.6rem;">${i === levels.length - 1 ? `Below $${t.toFixed(2)} (chicken, wholesale)` : `Below $${t}`}</th>`)}</tr></thead>
+<tbody>${s.byRate.map(r => html`<tr style="${r.current ? "font-weight: 600;" : ""}"><td style="padding: 0.2rem 0.8rem 0.2rem 0;">${Math.round(r.rate * 100)}% cells${r.current ? " (current setting)" : ""}</td>${r.probs.map(d => html`<td style="text-align: right; padding: 0.2rem 0.6rem;">${pc(d.prob)}</td>`)}</tr>`)}</tbody>
+</table>`;
+  return html`<div style="margin-bottom: 1.5rem;">
+<p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. What matters most is the lower end of that range: how likely the cost is to fall below levels where cultivated meat could compete. The median is shown too.</p>
+<div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per kg of hybrid product falls below:</div>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${s.probs.slice(0, -1).map(probCard)}</div>
+<p style="font-size: 0.9em; margin: 0 0 1rem;" title="${note}">Below the US wholesale price of boneless chicken (about $${c.central.toFixed(2)}/kg): <strong>${chicken.prob === 0 ? `none of the ${s.n.toLocaleString()} simulated worlds` : pc(chicken.prob)}</strong> (${pc(pLow)} to ${pc(pHigh)} across the middle 80% of monthly prices, $${c.low.toFixed(1)}–$${c.high.toFixed(1)}/kg). These are ingredient costs at the factory gate; none of the levels is a price-parity line, and retail chicken (about $${c.retail.toFixed(2)}/kg) is not a like-for-like comparison. <a href="docs.html#chicken-comparison">Why wholesale</a></p>
+<div style="font-weight: 600; margin-bottom: 0.2rem;">The answer depends on how much of the product is cells</div>
+<p style="font-size: 0.88em; margin: 0; color: #444;">The ${Math.round(basis.cell_inclusion_rate * 100)}% share used above is a convention, not a finding (<a href="inclusion-rate.html">what products contain and what taste tests show</a>). The same simulated worlds, with other shares:</p>
+${rateTable}
+<div style="font-weight: 600; margin: 1rem 0 0.4rem;">Cost at points in the range</div>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem;">${s.percentiles.map(pctCard)}</div>
+<p style="font-size: 0.88em; margin: 0.5rem 0 0; color: #444;">The upper end is long: 95% of simulated worlds cost less than $${Math.round(s.p95.cost)}/kg dry ($${modelControls.formatMeatEquivalent(s.p95.threshold_cost)}/kg hybrid product). The full distribution is charted below.</p>
+</div>`;
 }
 ```
 
