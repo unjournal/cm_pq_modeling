@@ -105,6 +105,7 @@ export function structuralControl(initial = new URLSearchParams()) {
     ['nutrient_floor', 'Nutrient floor on medium use (density model)', [['1', 'On (default since Nov 7, 2026)'], ['0', 'Off (before Nov 7, 2026)']], 'Medium per kg cannot fall below what its nutrients can build: L per kg dry ≥ 1000 ÷ nutrient yield (the yield range below). ' + REVIEW_PROVENANCE.physical],
     ['include_losses', 'Recovery losses and failed runs', [['1', 'Included (default since Nov 7, 2026)'], ['0', 'Excluded']], REVIEW_PROVENANCE.physical],
     ['include_seed_train', 'Seed-train capital', [['1', 'Included (default since Nov 7, 2026)'], ['0', 'Excluded']], REVIEW_PROVENANCE.physical],
+    ['include_retention', 'Cell-retention filters (perfusion and continuous culture) *', [['1', 'Included (default since Dec 4, 2026)'], ['0', 'Excluded (before Dec 4, 2026)']], REVIEW_PROVENANCE.retention],
     ['oxygen_cap', 'Oxygen-transfer cap on density', [['0', 'Off (default; share of worlds above it is reported)'], ['1', 'On: cap density at the oxygen limit']], REVIEW_PROVENANCE.physical],
     ['nutrient_yield_p5', 'Nutrient yield p5 (g dry cells per L of medium)', null, REVIEW_PROVENANCE.media_yield],
     ['nutrient_yield_p95', 'Nutrient yield p95 (g dry cells per L of medium)', null, REVIEW_PROVENANCE.media_yield],
@@ -112,6 +113,7 @@ export function structuralControl(initial = new URLSearchParams()) {
     ['gf_concentration_mg_L', 'GF concentration (mg/L)', null, REVIEW_PROVENANCE.gf],
     ['gf_cheap_dose_fraction', 'Cheap-regime dose fraction (0–1)', null, REVIEW_PROVENANCE.gf],
     ['tech_link', 'How strongly do the breakthroughs arrive together?', [['0.3', 'Moderate link (0.3, default)'], ['0', 'Independent breakthroughs (0)'], ['0.6', 'Strong link (0.6)'], ['maturity', 'Original maturity link (very weak)']], REVIEW_PROVENANCE.tech_link],
+    ['mode_link', 'Do the cheaper processes (perfusion, continuous) share that link?', [['tech', 'Yes, same strength (default)'], ['none', 'No, drawn independently']], REVIEW_PROVENANCE.mode_link],
     ['mode_selection', 'Process-mode selection', [['mixture', 'Draw mode by weights (baseline)'], ['least_cost', 'Cheapest feasible mode']], REVIEW_PROVENANCE.mode_selection],
     ['p_feasible_perfusion', 'P(perfusion feasible at scale) (0–1)', null, 'Probability that perfusion works at commercial scale and is permitted by the projection year. Fed-batch is always feasible as the fallback. ' + REVIEW_PROVENANCE.mode_selection],
     ['p_feasible_continuous', 'P(continuous feasible at scale) (0–1)', null, 'Probability that continuous culture works at commercial scale and is permitted by the projection year, drawn independently of perfusion. ' + REVIEW_PROVENANCE.mode_selection],
@@ -133,7 +135,7 @@ export function structuralControl(initial = new URLSearchParams()) {
   const modeLabels = {};
   // The technology-link field also gets its own box (container.linkSection), which the Advanced page
   // places under the technology probabilities so that it is easy to find and switch on.
-  const linkKeys = ['tech_link'];
+  const linkKeys = ['tech_link', 'mode_link'];
   const linkSection = document.createElement('div');
   linkSection.style.cssText = 'border:1px solid #9bbbe0;background:#f3f8fd;border-radius:6px;padding:6px 10px;margin:6px 0 10px 0;';
   for (const [key, text, choices, provenance] of specs) {
@@ -159,7 +161,7 @@ export function structuralControl(initial = new URLSearchParams()) {
   }
   const modeNote = document.createElement('p');
   modeNote.style.cssText = 'font-size:0.8rem;color:#555;margin:4px 0;';
-  modeNote.append('Cheapest feasible mode ignores the weights above: it prices every simulated world under each mode and uses the cheapest one that works (fed-batch always works). The feasibility defaults are illustrative. Mode-specific failure rates and seed-train capital are included (provisional, since November 7, 2026); cell-retention equipment and extra medium throughput are not yet modeled. ');
+  modeNote.append('Cheapest feasible mode ignores the weights above: it prices every simulated world under each mode and uses the cheapest one that works (fed-batch always works). The feasibility defaults are illustrative. Mode-specific failure rates and seed-train capital (since November 7, 2026) and cell-retention filters for perfusion and continuous culture (since December 4, 2026) are included; all are provisional. Reactor-size limits and medium hold tanks for those processes are not yet modelled. ');
   const modeLink = document.createElement('a');
   modeLink.href = 'docs.html#least-cost-mode-selection'; modeLink.textContent = 'Method and caveats';
   modeNote.append(modeLink);
@@ -169,7 +171,7 @@ export function structuralControl(initial = new URLSearchParams()) {
   container.modeSection = modeSection;
   const linkNote = document.createElement('p');
   linkNote.style.cssText = 'font-size:0.8rem;color:#555;margin:4px 0;';
-  linkNote.append('A stronger link makes cheaper hydrolysate medium, cheap growth factors and food-grade supplemental proteins more likely to succeed or fall short together. At a given maturity, changing the link between numeric settings keeps each technology’s overall chance the same. The moderate link is a provisional default. ');
+  linkNote.append('A stronger link makes cheaper hydrolysate medium, cheap growth factors and food-grade supplemental proteins more likely to succeed or fall short together. At a given maturity, changing the link between numeric settings keeps each technology’s overall chance the same. The moderate link is a provisional default. Since December 4, 2026 the process used (fed-batch, perfusion or continuous) shares the link by default: worlds where the breakthroughs happen are more often perfusion or continuous worlds, while each process keeps its overall weight. ');
   const linkLink = document.createElement('a');
   linkLink.href = 'docs.html#technology-breakthrough-dependence'; linkLink.textContent = 'How it works';
   linkNote.append(linkLink);
@@ -177,7 +179,7 @@ export function structuralControl(initial = new URLSearchParams()) {
   linkSection.addEventListener('input', () => container.dispatchEvent(new Event('input', {bubbles: true})));
   container.linkSection = linkSection;
   const note = document.createElement('p');
-  note.textContent = 'Direct-media range 40–300 L per kg dry, the nutrient-yield range 3–30 g dry cells/L, the loss, seed-train and oxygen ranges (added November 7, 2026, not yet reviewed by engineers), the GF dose fraction and the solids and protein shares are illustrative assumptions. Process-mode selection is set beside the process-mode weights. Hover over labels for provenance, or read the linked notes. The Simple view uses baseline structures.';
+  note.textContent = 'Direct-media range 40–300 L per kg dry, the nutrient-yield range 3–30 g dry cells/L, the loss, seed-train and oxygen ranges (added November 7, 2026) and the cell-retention ranges (added December 4, 2026), none yet reviewed by engineers, the GF dose fraction and the solids and protein shares are illustrative assumptions. Process-mode selection is set beside the process-mode weights. Hover over labels for provenance, or read the linked notes. The Simple view uses baseline structures. * Filter costs: the ranges come from two published plant designs that rest on the same supplier price, the low end was not re-checked against its source, and reactor-size limits and medium hold tanks for perfusion and continuous culture are still not modelled.';
   const link = document.createElement('a');
   link.href = 'review-response-2026-09.html#structures'; link.textContent = 'Sources, justification and open questions';
   const links = document.createElement('p');

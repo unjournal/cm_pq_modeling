@@ -143,8 +143,8 @@ function pageParams(cell, globals) {
 }
 test('URL state adapter reproduces the Advanced page parameters', () => {
   const epNull = {media_p10: null, media_p50: null, media_p90: null, gf_p10: null, gf_p50: null, gf_p90: null, density_p10: null, density_p50: null, density_p90: null};
-  const structure = {cost_basis: 'dry', dependence_mode: 'shared', media_use_model: 'density', fresh_media_p5: 40, fresh_media_p95: 300, nutrient_yield_p5: 3, nutrient_yield_p95: 30, nutrient_floor: true, include_losses: true, include_seed_train: true, oxygen_cap: false, gf_dose_model: 'media_linked', gf_concentration_mg_L: 0.102, gf_cheap_dose_fraction: 0.4,
-    mode_selection: 'mixture', p_feasible_perfusion: 0.7, p_feasible_continuous: 0.3, mode_choice_noise: 0,
+  const structure = {cost_basis: 'dry', dependence_mode: 'shared', media_use_model: 'density', fresh_media_p5: 40, fresh_media_p95: 300, nutrient_yield_p5: 3, nutrient_yield_p95: 30, nutrient_floor: true, include_losses: true, include_seed_train: true, include_retention: true, oxygen_cap: false, gf_dose_model: 'media_linked', gf_concentration_mg_L: 0.102, gf_cheap_dose_fraction: 0.4,
+    mode_selection: 'mixture', p_feasible_perfusion: 0.7, p_feasible_continuous: 0.3, mode_choice_noise: 0, mode_link: 'tech',
     solids_fraction: 0.2, target_solids_fraction: 0.275, protein_fraction_of_solids: 0.65};
   const defaults = {
     structure_settings: structure, simpleMode: true, target_year: 2036, maturity: 0.5, plant_capacity: 20,

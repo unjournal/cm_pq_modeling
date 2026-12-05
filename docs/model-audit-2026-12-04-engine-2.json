@@ -1,0 +1,825 @@
+{
+  "model_version": "2026-12-04.2",
+  "engine_sha256": "16f14edbe88897624ea5926b18cb0e29af3e3bfaba43f94f4fc34a5f551d9424",
+  "n": 30000,
+  "seed": 42,
+  "default_parameters": {
+    "plant_kta_p5": 10,
+    "plant_kta_p95": 40,
+    "uptime_mean": 0.9,
+    "maturity_mean": 0.4,
+    "p_hydro_mean": 0.75,
+    "p_recfactors_mean": 0.5,
+    "maturity_centre": 0.4,
+    "medium_choice": "cheapest",
+    "tech_link": "0.3",
+    "mode_link": "tech",
+    "p_supp_protein_mean": 0.7,
+    "wacc_p5": 0.08,
+    "wacc_p95": 0.2,
+    "asset_life_lo": 8,
+    "asset_life_hi": 20,
+    "density_gL_p5": 6,
+    "density_gL_p95": 40,
+    "media_turnover_p5": 0.5,
+    "media_turnover_p95": 3,
+    "p_fedbatch": 0.2,
+    "p_perfusion": 0.5,
+    "p_continuous": 0.3,
+    "gf_progress": 50,
+    "include_capex": true,
+    "include_fixed_opex": true,
+    "include_downstream": false,
+    "forming_p5": 0.5,
+    "forming_p95": 2.5,
+    "cdmo_mode": false,
+    "cdmo_toll_p5": 20,
+    "cdmo_toll_p95": 200,
+    "bundled_media": false,
+    "bundled_media_p5": 50,
+    "bundled_media_p95": 500,
+    "override_mode_constraints": false,
+    "ep_media_p10": null,
+    "ep_media_p90": null,
+    "ep_gf_p10": null,
+    "ep_gf_p90": null,
+    "ep_density_p10": null,
+    "ep_density_p90": null,
+    "ep_media_p50": null,
+    "ep_gf_p50": null,
+    "ep_density_p50": null,
+    "dependence_mode": "shared",
+    "media_use_model": "density",
+    "fresh_media_p5": 40,
+    "fresh_media_p95": 300,
+    "gf_dose_model": "media_linked",
+    "gf_concentration_mg_L": 0.102,
+    "gf_cheap_dose_fraction": 0.4,
+    "mode_selection": "mixture",
+    "p_feasible_perfusion": 0.7,
+    "p_feasible_continuous": 0.3,
+    "mode_choice_noise": 0,
+    "cost_basis": "dry",
+    "solids_fraction": 0.2,
+    "target_solids_fraction": 0.275,
+    "protein_fraction_of_solids": 0.65,
+    "cell_inclusion_rate": 0.25,
+    "filler_cost": 3,
+    "include_harvest_dewater": false,
+    "harvest_dewater_p5": 2.5,
+    "harvest_dewater_p95": 15,
+    "nutrient_yield_p5": 3,
+    "nutrient_yield_p95": 30,
+    "nutrient_floor": true,
+    "include_losses": true,
+    "recovery_loss_p5": 0.01,
+    "recovery_loss_p95": 0.15,
+    "failure_fedbatch_p5": 0.005,
+    "failure_fedbatch_p95": 0.08,
+    "failure_perfusion_p5": 0.02,
+    "failure_perfusion_p95": 0.15,
+    "failure_continuous_p5": 0.03,
+    "failure_continuous_p95": 0.2,
+    "include_seed_train": true,
+    "seed_fedbatch_p5": 0.05,
+    "seed_fedbatch_p95": 0.25,
+    "seed_long_run_p5": 0.01,
+    "seed_long_run_p95": 0.06,
+    "include_retention": true,
+    "retention_per_L_p5": 0.01,
+    "retention_per_L_p95": 0.5,
+    "retention_capex_p5": 0.08,
+    "retention_capex_p95": 0.5,
+    "oxygen_cap": false,
+    "max_density_o2_p5": 12,
+    "max_density_o2_p95": 60
+  },
+  "units": "USD per kg dry cell mass (cost_basis \"dry\", default since 2026-10-26.4; the wet_basis scenario gives per wet kg); probability thresholds on a hybrid product (25% cells at 27.5% solids + 75% filler at $3/kg); mixed source-year dollars; scenario distribution, not a calibrated forecast",
+  "scenarios": {
+    "default": {
+      "overrides": {},
+      "p5": 87.99858295078445,
+      "p50": 298.7195830113642,
+      "p95": 2027.037309682821,
+      "mean": 604.7556962309446,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0008,
+      "probability_under_10": 0.10803333333333333,
+      "probability_under_25": 0.5404,
+      "probability_under_50": 0.786,
+      "component_means": {
+        "media": 253.89264183360663,
+        "recf": 248.42551632905239,
+        "supp_protein": 3.698887188916836,
+        "other_var": 34.887780340604245,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 298.7195830113642,
+        "wet": 59.74391660227285,
+        "meat_equivalent": 82.14788532812517,
+        "hybrid": 22.786971332031293,
+        "protein": 459.5685892482526
+      }
+    },
+    "fedbatch_only": {
+      "overrides": {
+        "p_fedbatch": 1,
+        "p_perfusion": 0,
+        "p_continuous": 0
+      },
+      "p5": 186.5760397582724,
+      "p50": 661.0792052019171,
+      "p95": 3434.688713769853,
+      "mean": 1156.592067518775,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.00006666666666666667,
+      "probability_under_10": 0.008166666666666666,
+      "probability_under_25": 0.197,
+      "probability_under_50": 0.5228,
+      "component_means": {
+        "media": 532.9652380688373,
+        "recf": 495.7167218858358,
+        "supp_protein": 3.564014615941872,
+        "other_var": 6.647746455992457,
+        "capex": 98.4062192796223,
+        "fixed": 19.29212721254087,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 661.0792052019171,
+        "wet": 132.21584104038345,
+        "meat_equivalent": 181.79678143052723,
+        "hybrid": 47.69919535763181,
+        "protein": 1017.0449310798725
+      }
+    },
+    "perfusion_only": {
+      "overrides": {
+        "p_fedbatch": 0,
+        "p_perfusion": 1,
+        "p_continuous": 0
+      },
+      "p5": 99.33181179386067,
+      "p50": 294.8997646050469,
+      "p95": 1393.6505071269535,
+      "mean": 485.43633623578614,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0003333333333333333,
+      "probability_under_10": 0.077,
+      "probability_under_25": 0.558,
+      "probability_under_50": 0.8394333333333334,
+      "component_means": {
+        "media": 197.6431555068023,
+        "recf": 184.9479544113957,
+        "supp_protein": 3.715904103275184,
+        "other_var": 47.736885972163805,
+        "capex": 31.274914475002248,
+        "fixed": 20.117521767150695,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 294.8997646050469,
+        "wet": 58.979952921009385,
+        "meat_equivalent": 81.0974352663879,
+        "hybrid": 22.524358816596976,
+        "protein": 453.69194554622595
+      }
+    },
+    "continuous_only": {
+      "overrides": {
+        "p_fedbatch": 0,
+        "p_perfusion": 0,
+        "p_continuous": 1
+      },
+      "p5": 75.85567885916123,
+      "p50": 203.16935163926797,
+      "p95": 899.4379026202856,
+      "mean": 323.76515157544884,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0016666666666666668,
+      "probability_under_10": 0.18286666666666668,
+      "probability_under_25": 0.7318666666666667,
+      "probability_under_50": 0.9205666666666666,
+      "component_means": {
+        "media": 126.11495216421437,
+        "recf": 116.51736922277328,
+        "supp_protein": 3.82516856650344,
+        "other_var": 33.36729028125087,
+        "capex": 23.2146061794634,
+        "fixed": 20.725765161245203,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 203.16935163926797,
+        "wet": 40.63387032785359,
+        "meat_equivalent": 55.8715717007987,
+        "hybrid": 16.217892925199674,
+        "protein": 312.5682332911814
+      }
+    },
+    "low_utilization": {
+      "overrides": {
+        "uptime_mean": 0.65
+      },
+      "p5": 99.21025629457102,
+      "p50": 320.411436352613,
+      "p95": 2069.3808309072815,
+      "mean": 629.5091021228329,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0002,
+      "probability_under_10": 0.0774,
+      "probability_under_25": 0.5138666666666667,
+      "probability_under_50": 0.7746,
+      "component_means": {
+        "media": 253.89264183360663,
+        "recf": 248.42551632905239,
+        "supp_protein": 3.698887188916836,
+        "other_var": 34.887780340604245,
+        "capex": 60.65282327904646,
+        "fixed": 27.95145315161301,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 320.411436352613,
+        "wet": 64.0822872705226,
+        "meat_equivalent": 88.11314499696857,
+        "hybrid": 24.278286249242143,
+        "protein": 492.9406713117122
+      }
+    },
+    "cdmo": {
+      "overrides": {
+        "cdmo_mode": true
+      },
+      "p5": 109.09624576468951,
+      "p50": 333.2495714405814,
+      "p95": 1960.0464262551282,
+      "mean": 621.0410403367366,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.00013333333333333334,
+      "probability_under_10": 0.05583333333333333,
+      "probability_under_25": 0.49666666666666665,
+      "probability_under_50": 0.7827,
+      "component_means": {
+        "media": 253.89264183360663,
+        "recf": 248.42551632905239,
+        "supp_protein": 3.698887188916836,
+        "other_var": 34.887780340604245,
+        "capex": 0,
+        "fixed": 0,
+        "cdmo_toll": 80.13621464455466,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 333.2495714405814,
+        "wet": 66.64991428811629,
+        "meat_equivalent": 91.64363214615989,
+        "hybrid": 25.160908036539972,
+        "protein": 512.6916483701252
+      }
+    },
+    "no_capex": {
+      "overrides": {
+        "include_capex": false
+      },
+      "p5": 73.25613644176528,
+      "p50": 264.6259310881653,
+      "p95": 1900.1730179223364,
+      "mean": 561.0405630279749,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0032333333333333333,
+      "probability_under_10": 0.16106666666666666,
+      "probability_under_25": 0.5852666666666667,
+      "probability_under_50": 0.8070666666666667,
+      "component_means": {
+        "media": 253.89264183360663,
+        "recf": 248.42551632905239,
+        "supp_protein": 3.698887188916836,
+        "other_var": 34.887780340604245,
+        "capex": 0,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 264.6259310881653,
+        "wet": 52.925186217633055,
+        "meat_equivalent": 72.77213104924546,
+        "hybrid": 20.443032762311365,
+        "protein": 407.1168170587158
+      }
+    },
+    "complete_medium": {
+      "overrides": {
+        "bundled_media": true
+      },
+      "p5": 7341.187761383856,
+      "p50": 38302.18425062662,
+      "p95": 234094.32688278364,
+      "mean": 69398.04356217351,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0,
+      "probability_under_10": 0,
+      "probability_under_25": 0,
+      "probability_under_50": 0,
+      "component_means": {
+        "media": 69299.30491129421,
+        "recf": 0,
+        "supp_protein": 0,
+        "other_var": 34.887780340604245,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 38302.18425062662,
+        "wet": 7660.436850125324,
+        "meat_equivalent": 10533.100668922321,
+        "hybrid": 2635.5251672305803,
+        "protein": 58926.43730865633
+      }
+    },
+    "harvest_dewater_placeholder": {
+      "overrides": {
+        "include_harvest_dewater": true
+      },
+      "p5": 95.84513206277839,
+      "p50": 306.7551508896024,
+      "p95": 2035.4654945175662,
+      "mean": 612.8707251414024,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.00013333333333333334,
+      "probability_under_10": 0.0883,
+      "probability_under_25": 0.5309333333333334,
+      "probability_under_50": 0.7833666666666667,
+      "component_means": {
+        "media": 253.89264183360663,
+        "recf": 248.42551632905239,
+        "supp_protein": 3.698887188916836,
+        "other_var": 34.887780340604245,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 8.115028910461536
+      },
+      "other_bases_p50": {
+        "dry": 306.7551508896024,
+        "wet": 61.35103017792048,
+        "meat_equivalent": 84.35766649464067,
+        "hybrid": 23.339416623660167,
+        "protein": 471.93100136861904
+      }
+    },
+    "media_direct": {
+      "overrides": {
+        "media_use_model": "direct"
+      },
+      "p5": 72.63167759088067,
+      "p50": 191.42529918989663,
+      "p95": 820.9308264521313,
+      "mean": 297.23887064751176,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.002,
+      "probability_under_10": 0.20903333333333332,
+      "probability_under_25": 0.7599333333333333,
+      "probability_under_50": 0.9322,
+      "component_means": {
+        "media": 106.04623676324677,
+        "recf": 99.3689133616467,
+        "supp_protein": 3.698887188916836,
+        "other_var": 24.27396279493438,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 191.42529918989663,
+        "wet": 38.28505983797933,
+        "meat_equivalent": 52.64195727722158,
+        "hybrid": 15.410489319305395,
+        "protein": 294.50046029214866
+      }
+    },
+    "media_direct_with_forming": {
+      "overrides": {
+        "media_use_model": "direct",
+        "include_downstream": true
+      },
+      "p5": 72.63167759088067,
+      "p50": 191.42529918989663,
+      "p95": 820.9308264521313,
+      "mean": 297.23887064751176,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.00013333333333333334,
+      "probability_under_10": 0.13166666666666665,
+      "probability_under_25": 0.7382,
+      "probability_under_50": 0.9289333333333334,
+      "component_means": {
+        "media": 106.04623676324677,
+        "recf": 99.3689133616467,
+        "supp_protein": 3.698887188916836,
+        "other_var": 24.27396279493438,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 191.42529918989663,
+        "wet": 38.28505983797933,
+        "meat_equivalent": 52.64195727722158,
+        "hybrid": 16.68988993465414,
+        "protein": 294.50046029214866
+      }
+    },
+    "media_yield": {
+      "overrides": {
+        "media_use_model": "yield"
+      },
+      "p5": 68.58437177743974,
+      "p50": 189.82540932368084,
+      "p95": 835.4726548958749,
+      "mean": 299.5756073456228,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.003,
+      "probability_under_10": 0.22243333333333334,
+      "probability_under_25": 0.7546,
+      "probability_under_50": 0.9285666666666667,
+      "component_means": {
+        "media": 108.22927585799124,
+        "recf": 98.95483008734584,
+        "supp_protein": 3.698887188916836,
+        "other_var": 24.841743672602195,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 189.82540932368084,
+        "wet": 37.96508186473616,
+        "meat_equivalent": 52.20198756401223,
+        "hybrid": 15.300496891003057,
+        "protein": 292.03909126720123
+      }
+    },
+    "wet_basis": {
+      "overrides": {
+        "cost_basis": "wet"
+      },
+      "p5": 17.59971659015689,
+      "p50": 59.74391660227285,
+      "p95": 405.4074619365642,
+      "mean": 120.95113924618997,
+      "probability_threshold_basis": "wet biomass",
+      "probability_under_5": 0,
+      "probability_under_10": 0.0033666666666666667,
+      "probability_under_25": 0.1396,
+      "probability_under_50": 0.42283333333333334,
+      "component_means": {
+        "media": 50.77852836672139,
+        "recf": 49.68510326581078,
+        "supp_protein": 0.7397774377833658,
+        "other_var": 6.977556068120859,
+        "capex": 8.743026640594259,
+        "fixed": 4.027147467158862,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 298.7195830113642,
+        "wet": 59.74391660227285,
+        "meat_equivalent": 82.14788532812517,
+        "hybrid": 22.786971332031293,
+        "protein": 459.5685892482526
+      }
+    }
+  },
+  "seed_checks": [
+    {
+      "seed": 1,
+      "p5": 87.4128948283333,
+      "p50": 298.45307592549705,
+      "p95": 2054.256947575527,
+      "mean": 627.0882173924578,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0007,
+      "probability_under_10": 0.10776666666666666,
+      "probability_under_25": 0.5416333333333333,
+      "probability_under_50": 0.7830333333333334,
+      "component_means": {
+        "media": 258.93523237131825,
+        "recf": 266.0952140671469,
+        "supp_protein": 3.7101826320412155,
+        "other_var": 34.68728011168783,
+        "capex": 43.463827149605564,
+        "fixed": 20.196481060655913,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 298.45307592549705,
+        "wet": 59.690615185099404,
+        "meat_equivalent": 82.07459587951169,
+        "hybrid": 22.768648969877923,
+        "protein": 459.1585783469185
+      }
+    },
+    {
+      "seed": 7,
+      "p5": 87.5540153216045,
+      "p50": 299.8661631979535,
+      "p95": 2046.6798589680975,
+      "mean": 615.6117086901126,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0009333333333333333,
+      "probability_under_10": 0.1081,
+      "probability_under_25": 0.5394,
+      "probability_under_50": 0.7803666666666667,
+      "component_means": {
+        "media": 260.05214687318414,
+        "recf": 253.28920817342416,
+        "supp_protein": 3.716109283941055,
+        "other_var": 34.80602195842577,
+        "capex": 43.67906396150072,
+        "fixed": 20.06915843962895,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 299.8661631979535,
+        "wet": 59.97323263959069,
+        "meat_equivalent": 82.46319487943721,
+        "hybrid": 22.865798719859303,
+        "protein": 461.33255876608223
+      }
+    },
+    {
+      "seed": 99,
+      "p5": 87.15564969785818,
+      "p50": 301.3808533763456,
+      "p95": 2020.8946905268415,
+      "mean": 619.6274859672232,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0008,
+      "probability_under_10": 0.10806666666666667,
+      "probability_under_25": 0.5386,
+      "probability_under_50": 0.7817,
+      "component_means": {
+        "media": 256.5996741303126,
+        "recf": 260.78322826254333,
+        "supp_protein": 3.7571077085333524,
+        "other_var": 34.605488170889686,
+        "capex": 43.716960956747954,
+        "fixed": 20.16502673820181,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 301.3808533763456,
+        "wet": 60.276170675269114,
+        "meat_equivalent": 82.87973467849504,
+        "hybrid": 22.96993366962376,
+        "protein": 463.6628513482239
+      }
+    },
+    {
+      "seed": 2026,
+      "p5": 88.29320706778473,
+      "p50": 300.6113962827848,
+      "p95": 2024.5846099627058,
+      "mean": 617.0714085596593,
+      "probability_threshold_basis": "hybrid product (cell_inclusion_rate cells at target solids, rest filler)",
+      "probability_under_5": 0.0004,
+      "probability_under_10": 0.10543333333333334,
+      "probability_under_25": 0.5403,
+      "probability_under_50": 0.7844,
+      "component_means": {
+        "media": 260.95707747879203,
+        "recf": 255.20979978812255,
+        "supp_protein": 3.765246902698238,
+        "other_var": 34.136234596494,
+        "capex": 42.94547567892764,
+        "fixed": 20.057574114623044,
+        "cdmo_toll": 0,
+        "downstream": 0,
+        "harvest": 0
+      },
+      "other_bases_p50": {
+        "dry": 300.6113962827848,
+        "wet": 60.122279256556965,
+        "meat_equivalent": 82.66813397776583,
+        "hybrid": 22.91703349444146,
+        "protein": 462.4790712042843
+      }
+    }
+  ],
+  "threshold_profile_default_under_5": {
+    "threshold": 5,
+    "n": 30000,
+    "count": 24,
+    "share": 0.0008,
+    "minDraws": 300,
+    "warning": "Only 24 of 30,000 draws are under $5/kg, so the figures for that group are imprecise.",
+    "continuous": [
+      {
+        "key": "L_per_kg",
+        "name": "Fresh medium (L per kg)",
+        "all": {
+          "p10": 82.30784379760166,
+          "p50": 205.67137562645866,
+          "p90": 651.14187571191
+        },
+        "under": {
+          "p10": 29.507631011555468,
+          "p50": 52.97247127169108,
+          "p90": 72.70668039468504
+        }
+      },
+      {
+        "key": "density",
+        "name": "Cell density (g dry/L)",
+        "all": {
+          "p10": 2.456377650698856,
+          "p50": 13.38799423032694,
+          "p90": 27.52870650628335
+        },
+        "under": {
+          "p10": 17.832987505695584,
+          "p50": 26.84276436275814,
+          "p90": 48.661282856128636
+        }
+      },
+      {
+        "key": "media_turnover",
+        "name": "Media-use multiplier (×)",
+        "all": {
+          "p10": 0.8834008741990597,
+          "p50": 1.6557106879633539,
+          "p90": 3.473495686409882
+        },
+        "under": {
+          "p10": 0.6400753094685598,
+          "p50": 1.0682533132532734,
+          "p90": 1.8947154984712908
+        }
+      },
+      {
+        "key": "media_cost_L",
+        "name": "Medium price ($/L)",
+        "all": {
+          "p10": 0.2641319111559769,
+          "p50": 0.5663302857564522,
+          "p90": 1.3133198356948268
+        },
+        "under": {
+          "p10": 0.1095303225047819,
+          "p50": 0.17791058101795149,
+          "p90": 0.3910302535533523
+        }
+      },
+      {
+        "key": "g_recf",
+        "name": "Growth factor quantity (g/kg)",
+        "all": {
+          "p10": 0.004118701137955943,
+          "p50": 0.01342129479245429,
+          "p90": 0.05310362050037155
+        },
+        "under": {
+          "p10": 0.001367748644586218,
+          "p50": 0.0022636949131171237,
+          "p90": 0.003842656549363475
+        }
+      },
+      {
+        "key": "price_recf",
+        "name": "Growth factor price ($/g)",
+        "all": {
+          "p10": 31.07831933057776,
+          "p50": 692.7502139682324,
+          "p90": 16030.122740550454
+        },
+        "under": {
+          "p10": 14.0577270998367,
+          "p50": 80.7637482887551,
+          "p90": 1019.0570461525117
+        }
+      },
+      {
+        "key": "maturity",
+        "name": "Industry maturity (0–1)",
+        "all": {
+          "p10": 0.14448361783411695,
+          "p50": 0.3989526723353902,
+          "p90": 0.6551918208537293
+        },
+        "under": {
+          "p10": 0.3357970947196383,
+          "p50": 0.5271221909235256,
+          "p90": 0.7508361664639973
+        }
+      },
+      {
+        "key": "plant_kta",
+        "name": "Plant capacity (thousand tonnes/yr)",
+        "all": {
+          "p10": 11.599835835461075,
+          "p50": 20.002845689992448,
+          "p90": 34.05354453921098
+        },
+        "under": {
+          "p10": 15.823653861818368,
+          "p50": 22.54651749235312,
+          "p90": 35.717307680089014
+        }
+      },
+      {
+        "key": "uptime",
+        "name": "Utilization (share of year)",
+        "all": {
+          "p10": 0.8313787925161027,
+          "p50": 0.9075430822138357,
+          "p90": 0.957566351125058
+        },
+        "under": {
+          "p10": 0.8740739676275378,
+          "p50": 0.9105083891721122,
+          "p90": 0.947232258343867
+        }
+      },
+      {
+        "key": "wacc",
+        "name": "Cost of capital (WACC)",
+        "all": {
+          "p10": 0.08799858794970497,
+          "p50": 0.12650297306006986,
+          "p90": 0.18185032028685655
+        },
+        "under": {
+          "p10": 0.08393240515891291,
+          "p50": 0.12660900734495192,
+          "p90": 0.17257542020842176
+        }
+      }
+    ],
+    "binary": [
+      {
+        "key": "is_hydro",
+        "name": "Uses hydrolysates (cheap amino-acid source)",
+        "all": 0.7516,
+        "under": 1
+      },
+      {
+        "key": "is_recf_cheap",
+        "name": "Cheap recombinant growth factors",
+        "all": 0.5007,
+        "under": 0.875
+      }
+    ],
+    "components": {
+      "all": {
+        "media": 253.89264183360663,
+        "recf": 248.42551632905239,
+        "capex": 43.715133202971415,
+        "fixed": 20.13573733579435,
+        "unit_cost": 604.7556962309446,
+        "other": 38.58666752951979
+      },
+      "under": {
+        "media": 11.215159113342338,
+        "recf": 0.8983038328744382,
+        "capex": 4.805812269790334,
+        "fixed": 10.393696532176845,
+        "unit_cost": 36.26668186663699,
+        "other": 8.953710118453039
+      }
+    }
+  }
+}

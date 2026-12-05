@@ -117,7 +117,8 @@ function shareExplained(y, x, bins = 50) {
   return between / y.length / variance(y);
 }
 const logL = logOf(L), logPm = logOf(pm), logPg = logOf(pg), logTotal = logOf(total);
-// Process used: the engine draws the process independently of everything else, so the spread within each
+// Process used: until engine 2026-12-04.2 the engine drew the process independently of everything else; it
+// now shares a moderate link with the breakthroughs, so this split is approximate. The spread within each
 // process comes from a run restricted to that process; what is left is the share due to the process itself.
 const nProc = Math.min(n, 300000);
 const procRuns = {fedbatch: simulate(nProc, seed, {p_fedbatch: 1, p_perfusion: 0, p_continuous: 0}),

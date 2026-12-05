@@ -46,7 +46,7 @@ const rows = [];
 // The rebuild started from the main model as it stood on 9 November 2026 (engine 2026-11-09.1). Since engine
 // 2026-11-17.1 the main model includes two of the rebuild's corrections; OLD switches them back off so the
 // one-change-at-a-time rows stay paired with the rebuild's 'original settings'.
-const OLD = {maturity_centre: 0.5, medium_choice: 'hydrolysate', tech_link: 'maturity'};
+const OLD = {maturity_centre: 0.5, medium_choice: 'hydrolysate', tech_link: 'maturity', include_retention: false};
 rows.push(row('Unjournal engine, 9 November settings', UJ.simulate(n, seed, OLD).unit_cost));
 // How much does the shared 'maturity' link matter? Same model with one independent maturity draw per channel.
 const indep = UJ.simulate(n, seed, {...OLD, dependence_mode: 'independent_maturity'});
@@ -64,6 +64,10 @@ ab('Original + economies of scale stop at 1,000 m3 (no discount past the price q
 ab('Original + economies of scale stop at 20,000 m3', {...L, econ_scale_m3: fixed(20000)}, O);
 ab('Original + medium-use multiplier floored at 1', {...L, turnover_floor: 1}, O);
 ab('Original + maturity nudge centred on its mean', {...L, maturity_centre: 'mean'}, O);
+// Engine 2026-12-04.2 charges perfusion and continuous culture for cell-retention filters and lets the
+// process used share the breakthrough link; this row is the model as published earlier on 4 December
+// (engine 2026-12-04.1), without either.
+rows.push(row('Unjournal engine, before filter costs and process link', UJ.simulate(n, seed, {include_retention: false, mode_link: 'none'}).unit_cost));
 rows.push(row('Unjournal engine, current defaults', UJ.simulate(n, seed, {}).unit_cost));
 const page = AB.toEngineParams(), D = AB.defaultDecisions();
 ab('Rebuild page defaults (all changes)', page, D);

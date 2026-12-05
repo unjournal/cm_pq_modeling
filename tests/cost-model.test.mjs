@@ -95,7 +95,9 @@ test('yield media rule derives L/kg from nutrient yield and is invariant to dens
   assert.notDeepEqual(dense.cost_capex, r.cost_capex);
   // Only the medium volume changes relative to the default rule; other components are paired.
   const base = simulate(n, 42, {});
-  for (const k of ['supp_protein', 'other_var', 'capex', 'fixed']) assert.deepEqual(base['cost_' + k], r['cost_' + k]);
+  for (const k of ['supp_protein', 'capex', 'fixed']) assert.deepEqual(base['cost_' + k], r['cost_' + k]);
+  // Other variable costs include cell-retention filters, which are charged per litre of medium.
+  base.cost_other_var.forEach((v, i) => assert.ok(close(v - base.cost_retention[i], r.cost_other_var[i] - r.cost_retention[i])));
   assert.equal(simulate(n, 42, {nutrient_floor: false}).nutrient_yield_samples, null);
   // Medium per dry kg ignores the water content; per wet kg it scales with solids.
   const wetter = simulate(n, 42, {media_use_model: 'yield', solids_fraction: 0.1});
@@ -424,6 +426,32 @@ test('physical-consistency pieces: nutrient floor, losses, seed train, oxygen ca
   o2.density_samples.forEach((d, i) => assert.ok(d <= on.density_samples[i] + 1e-9));
 });
 
+test('cell-retention costs are charged to perfusion and continuous culture only', () => {
+  const only = k => ({p_fedbatch: 0, p_perfusion: 0, p_continuous: 0, [k]: 1});
+  // Fed-batch pays nothing: every output is identical with the switch on or off.
+  const fbOn = simulate(n, 42, only('p_fedbatch')), fbOff = simulate(n, 42, {...only('p_fedbatch'), include_retention: false});
+  assert.deepEqual(fbOn.unit_cost, fbOff.unit_cost);
+  fbOn.cost_retention.forEach(v => assert.equal(v, 0));
+  for (const k of ['p_perfusion', 'p_continuous']) {
+    const on = simulate(n, 42, only(k)), off = simulate(n, 42, {...only(k), include_retention: false});
+    // Filters: litres passed through × dollars per litre, raised by the loss factor; reported inside other variable costs.
+    on.cost_retention.forEach((v, i) => {
+      assert.ok(close(v, on.L_per_kg_samples[i] * on.retention_per_L_samples[i] * on.loss_factor_samples[i]));
+      assert.ok(close(on.cost_other_var[i], off.cost_other_var[i] + v));
+    });
+    // Equipment: capital rises by the drawn share; nothing else moves.
+    on.cost_capex.forEach((v, i) => assert.ok(close(v, off.cost_capex[i] * (1 + on.retention_capex_share_samples[i]))));
+    assert.deepEqual(on.cost_media, off.cost_media);
+    assert.deepEqual(on.cost_fixed, off.cost_fixed);
+    on.unit_cost.forEach((v, i) => assert.ok(v > off.unit_cost[i]));
+  }
+  off: {
+    const r = simulate(n, 42, {include_retention: false});
+    r.cost_retention.forEach(v => assert.equal(v, 0));
+  }
+  assert.throws(() => simulate(10, 1, {retention_per_L_p5: 1, retention_per_L_p95: 0.5}), RangeError);
+});
+
 test('forming is a per-kg-of-product cost added to the hybrid only', () => {
   const off = simulate(n, 42, {}), on = simulate(n, 42, {include_downstream: true});
   assert.deepEqual(on.unit_cost, off.unit_cost);
@@ -468,4 +496,43 @@ test('the default moderate link preserves marginal probabilities and makes break
   assert.equal(hard.pct_hydro, 1); assert.equal(hard.pct_recf_cheap, 0);
   assert.throws(() => simulate(10, 1, {tech_link: 1.2}), /tech_link/);
   assert.throws(() => simulate(10, 1, {tech_link: 'strong'}), /tech_link/);
+});
+
+test('mode link: process modes share the breakthrough factor; weights and feasibility shares stay as entered', () => {
+  const m = 60000;
+  assert.equal(DEFAULT_PARAMS.mode_link, 'tech');
+  const off = simulate(m, 42, {mode_link: 'none'}), on = simulate(m, 42, {}), strong = simulate(m, 42, {mode_link: 0.6});
+  // Only the process a world gets changes: breakthrough and maturity draws are identical.
+  for (const k of ['is_hydro_samples', 'is_recf_cheap_samples', 'maturity_samples']) assert.deepEqual(on[k], off[k]);
+  // Each process keeps its entered weight.
+  for (const r of [on, strong]) for (const k of ['pct_fedbatch', 'pct_perfusion', 'pct_continuous']) assert.ok(Math.abs(r[k] - off[k]) < 0.01);
+  // Worlds where hydrolysates work are more often continuous, and less often fed-batch, with the link on.
+  const gap = (r, mode) => {
+    const share = flag => {
+      const idx = r.is_hydro_samples.map((h, i) => h === flag ? i : -1).filter(i => i >= 0);
+      return idx.filter(i => r.mode_samples[i] === mode).length / idx.length;
+    };
+    return share(1) - share(0);
+  };
+  assert.ok(Math.abs(gap(off, 'continuous')) < 0.02);
+  assert.ok(gap(on, 'continuous') > 0.08);
+  assert.ok(gap(on, 'fedbatch') < -0.05);
+  assert.ok(gap(strong, 'continuous') > gap(on, 'continuous'));
+  // No shared factor to load on: the original maturity link, or independent breakthroughs.
+  for (const link of ['maturity', '0']) {
+    assert.deepEqual(simulate(2000, 1, {tech_link: link, mode_link: 'tech'}).unit_cost, simulate(2000, 1, {tech_link: link, mode_link: 'none'}).unit_cost);
+  }
+  // Cheapest-feasible selection: perfusion and continuous stay feasible in the entered share of worlds,
+  // and are feasible more often where the breakthroughs happen.
+  const lcOff = simulate(20000, 42, {mode_selection: 'least_cost', mode_link: 'none'}), lcOn = simulate(20000, 42, {mode_selection: 'least_cost'});
+  for (const r of [lcOff, lcOn]) {
+    assert.ok(Math.abs(r.mode_selection_stats.feasible_share.perfusion - 0.7) < 0.015);
+    assert.ok(Math.abs(r.mode_selection_stats.feasible_share.continuous - 0.3) < 0.015);
+  }
+  assert.ok(gap(lcOn, 'fedbatch') < gap(lcOff, 'fedbatch') - 0.03);
+  const sure = simulate(2000, 1, {mode_selection: 'least_cost', p_feasible_perfusion: 1, p_feasible_continuous: 0});
+  assert.equal(sure.mode_selection_stats.feasible_share.perfusion, 1);
+  assert.equal(sure.mode_selection_stats.feasible_share.continuous, 0);
+  assert.throws(() => simulate(10, 1, {mode_link: 'strong'}), /mode_link/);
+  assert.throws(() => simulate(10, 1, {mode_link: 1.2}), /mode_link/);
 });

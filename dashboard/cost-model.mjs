@@ -1,6 +1,6 @@
 // Canonical browser model. Pure ESM: used by both Quarto views and Node tests.
 // Parameter distributions are scenario assumptions, not a calibrated posterior.
-export const MODEL_VERSION = "2026-12-04.1";
+export const MODEL_VERSION = "2026-12-04.2";
 export const DEFAULT_PARAMS = Object.freeze({
   plant_kta_p5: 10, plant_kta_p95: 40, uptime_mean: 0.90,
   maturity_mean: 0.40, p_hydro_mean: 0.75, p_recfactors_mean: 0.50,
@@ -16,6 +16,13 @@ export const DEFAULT_PARAMS = Object.freeze({
   // about 0.01 on the yes/no outcomes. Numeric settings correlate the underlying Gaussian scores
   // while keeping the marginal probabilities fixed at a given maturity. Moderate (0.3) is the default.
   tech_link: "0.3",
+  // Whether success of the cheaper process modes shares that link (since 2026-12-04.2). "tech": the
+  // process-mode draw (under least-cost selection: whether perfusion and continuous culture are feasible)
+  // loads on the same shared factor, with the tech_link strength, so the worlds where the breakthroughs
+  // happen are more often perfusion or continuous worlds. "none": independent of the breakthroughs, as
+  // before. A number from 0 to 0.95 sets its own strength. Mode weights and feasibility probabilities
+  // stay exactly as entered. Has no effect under the original maturity link (tech_link "maturity").
+  mode_link: "tech",
   p_supp_protein_mean: 0.70, wacc_p5: 0.08, wacc_p95: 0.20,
   // Density inputs are g dry cells per litre (override range and expert prior).
   asset_life_lo: 8, asset_life_hi: 20, density_gL_p5: 6, density_gL_p95: 40,
@@ -64,6 +71,12 @@ export const DEFAULT_PARAMS = Object.freeze({
   // Seed-train capital as a share of production-train capital, mode-specific.
   include_seed_train: true, seed_fedbatch_p5: 0.05, seed_fedbatch_p95: 0.25,
   seed_long_run_p5: 0.01, seed_long_run_p95: 0.06,
+  // Cell retention for perfusion and continuous culture (since 2026-11-18.1; provisional): filters that
+  // keep the cells in the reactor while medium flows through. Consumables: dollars per litre of medium
+  // passed through (filter replacement). Capital: extra installed capital as a fraction of the rest of
+  // the plant's capital (filter skids, pumps, hold tanks). Fed-batch pays neither.
+  include_retention: true, retention_per_L_p5: 0.01, retention_per_L_p95: 0.50,
+  retention_capex_p5: 0.08, retention_capex_p95: 0.50,
   // Oxygen-transfer cap on sustainable dry cell density (g dry/L); opt-in.
   oxygen_cap: false, max_density_o2_p5: 12, max_density_o2_p95: 60
 });
@@ -79,10 +92,12 @@ export const REVIEW_PROVENANCE = Object.freeze({
   basis: "October 26, 2026 design decision (David Reinstein). Cost per wet kg is not a stable unit, so the primary basis is kg dry cell mass, with cost per kg protein (÷ protein share) and a chicken-meat equivalent (× target solids) alongside; the earlier wet-basis output is available with cost_basis \"wet\". 0.20 solids, used to convert wet-basis sources, built-in priors and plant capacity, matches the 80%-water reference in the CM_01 question; 0.275 is the midpoint of the 25–30% placeholder; 0.65 protein share of dry cell mass is an unverified placeholder. Recovery losses are modeled separately since November 7, 2026 (include_losses).",
   hybrid: "October 29, 2026 design decision (David Reinstein). Products will not be made entirely of cultivated cells, so the reader-facing comparison is a hybrid product: 25% cultivated cells at chicken-meat moisture plus 75% plant-based ingredients at $3/kg (ingredient cost only; forming, packaging and margins excluded). There is no consensus inclusion rate: GOOD Meat 3 (Singapore, 2024) is 3% cells, and hybrids are usually described as 20–50% non-meat. 25% and $3/kg were the dashboard's existing blend defaults; both are conventions, adjustable on the Advanced page.",
   harvest: "October 26, 2026 design decision. Harvest, washing and dewatering to the standard basis belong inside the estimate. The $2.50–15/kg dry p5–p95 range ($0.50–3.00 per wet kg at 20% solids) is a placeholder until values from the planned process model are available (see docs); off by default.",
-  mode_selection: "October 2026 design discussion. Least-cost selection prices each world under every process mode and keeps the cheapest feasible one; fed-batch is the always-feasible fallback. Feasibility defaults 0.70/0.30 reproduce the 20/50/30 weights when modes are strictly ranked; they are not elicited. Noise β > 0 gives P(mode) ∝ cost^(−1/β). Mode-specific failure rates and seed-train capital are modeled since November 7, 2026; cell-retention equipment, consumables and extra medium throughput are not, so selection still favors the least-specified modes.",
+  mode_selection: "October 2026 design discussion. Least-cost selection prices each world under every process mode and keeps the cheapest feasible one; fed-batch is the always-feasible fallback. Feasibility defaults 0.70/0.30 reproduce the 20/50/30 weights when modes are strictly ranked; they are not elicited. Noise β > 0 gives P(mode) ∝ cost^(−1/β). Mode-specific failure rates and seed-train capital are modeled since November 7, 2026, and cell-retention filters and their equipment since November 18, 2026 (provisional); reactor-size limits and medium hold tanks are not, so selection may still favor the less fully specified modes.",
   forming: "November 7, 2026 (engine 2026-11-07.2): forming is a cost per kg of final hybrid product, lognormal p5–p95 $0.5–2.5 (2026 dollars), added to the hybrid cost only, not to cell-mass cost. Source: GFI 2021, Plant-based meat: anticipating 2030 production requirements, Tables 3–5 (order-of-magnitude, bottom-up): high-moisture extrusion plants at 70,000 t/yr (capex $91.2M, non-ingredient opex $22.1M/yr) and 7,000 t/yr ($18.2M; $9.5M/yr) imply conversion costs of about $0.49 and $1.70 per kg in 2021 dollars (capex at a 13% capital recovery factor), about $0.6–2.1 in 2026 dollars; miscellaneous opex includes packaging, so these slightly overstate forming alone. Scaffolded whole cuts would cost more and are not represented. The earlier $2–15/kg range had no recorded source and was added per wet kg of cells.",
   maturity: "November 17, 2026 (engine 2026-11-17.1; David Reinstein's decision, flagged by Alex Bates's rebuild). Each world draws one maturity value (Beta, mean = slider × year factor, sd 0.2) and adds k × (maturity − centre) to four technology probabilities (k = 0.25 hydrolysates and cheap growth factors, 0.20 supplemental proteins, 0.30 custom reactors) and subtracts 0.03 × (maturity − centre) from the cost of capital. The centre was 0.5, but at the defaults maturity averages 0.40 (slider 0.5 × 0.8 for 2036), so every probability came out below the value entered (hydrolysates 72.5% instead of 75%). The centre is now 0.40, the maturity at the default settings, so the entered probabilities hold at the defaults (they are for 2036); moving the maturity slider or the target year still shifts them. The year factor and the k values date from February 2026 and have no empirical source; they are not calibrated to observed rates of progress.",
   tech_link: "Moderate (0.3) is the provisional default from December 4, 2026. Numeric values are correlations between underlying Gaussian scores. Changing the number changes how often the technologies succeed together while preserving their individual probabilities at a given maturity. See the technical reference for the evidence and comparison settings.",
+  mode_link: "December 4, 2026 (engine 2026-12-04.2; suggested by David Reinstein; provisional). Before this, which process a simulated world used was drawn independently of whether the breakthroughs happened. Now the process draw loads on the same shared factor as the breakthroughs, with the same strength (0.3 by default), in order fed-batch, perfusion, continuous: worlds where the breakthroughs happen are more often continuous or perfusion worlds. Under cheapest-feasible mode selection the same link applies to whether perfusion and continuous culture are feasible. The process weights and feasibility probabilities you enter are unchanged; only how often they coincide with the breakthroughs changes. No source gives this correlation: it is a scenario assumption, like the breakthrough link itself. Because it makes the low-cost end depend more on perfusion and continuous culture, it was added together with the cell-retention costs those processes had not been charged for. Still not modelled for those processes: reactor-size limits and medium hold tanks.",
+  retention: "November 18, 2026 (engine 2026-11-18.1; first published in engine 2026-12-04.2; David Reinstein asked for the omission to be fixed; AI-researched ranges, provisional, not reviewed by engineers). Perfusion and continuous culture keep cells in the reactor while medium flows through, which needs cell-retention filters; earlier engines charged nothing for them, so those processes looked too cheap. Consumables: dollars per litre of medium passed through, p5–p95 $0.01–0.50. Low end: Pasitka et al. 2024 supplement, tangential-flow case (24 membranes a year at $16,000 for about 1.07 million kg wet cells, $0.36 per kg wet, about $0.016 per litre at the plant's implied medium use). High end: single-use hollow-fibre (ATF) membranes replaced at every turnaround: Humbird 2021 (1,920 membranes a year at $16,300, $4.53 per kg wet cells, about $0.5–0.6 per litre of perfusate) and Pasitka's ATF case ($9.14 per kg wet, about $0.4 per litre). Both rest on the same vendor price, so they are not independent. Capital: extra installed capital as a fraction of the rest of the plant's capital, p5–p95 0.08–0.50, from retention equipment at about 7% (Pasitka tangential-flow case), 25% (Humbird) and 34% (Pasitka ATF case) of direct plant cost. Not modelled: the 2 m³ reactor-size limit Humbird ties to ATF units, medium hold tanks, and cheaper devices (settlers, centrifuges, reusable ceramic membranes), for which no costed source was found. Charged per litre, so worlds that use more medium pay more. Fed-batch pays neither. Litres per kg in perfusion are the model's own (median about 200 per kg dry, 40 per kg wet), several times Humbird's design (about 7 litres of perfusate per kg wet: 37 per kg dry at this model's 20% solids, 25 at his own 30%). The resulting filter charge in perfusion worlds has a median of about $3.3 per kg wet and a mean of about $8, against $4.53 (Humbird) and $0.36 and $9.14 (Pasitka's two cases); about 40% of perfusion worlds pay more than Humbird's figure. Humbird's figures were re-checked against his journal article and report on December 4, 2026; Pasitka's supplement was not re-checked.",
   reactor: "November 7, 2026: custom (food-grade, aseptic but not cGMP) reactor cost ratio changed from 0.35–0.85 to 0.15–0.55 of pharma-grade (mean 0.35). Humbird 2020 preprint Table 3.1 (Petrides): installed cost of an aseptic non-cGMP 20 m³ vessel is about 0.34 of a cGMP mammalian one (about 0.5 for the vessel alone); sanitary brewing vessels about 0.05, but Humbird argues animal-cell culture must stay aseptic. The low end allows for low-cost custom designs (company claims: Meatly, Vow). Provisional."
 });
 
@@ -294,6 +309,18 @@ function scale(arr, s) { return arr.map(v => v * s); }
 
 const PROCESS_MODES = ["fedbatch", "perfusion", "continuous"];
 
+// One shared standard-normal factor per world; low values are the worlds where breakthroughs happen.
+function sharedLinkFactor(n, seed) {
+  const lrng = namedStream(seed, "tech-link");
+  return Array.from({length: n}, () => boxMuller(lrng));
+}
+
+// Correlation between the process-mode score and the shared breakthrough factor (0 = independent).
+function modeLinkStrength(params) {
+  if (params.tech_link === "maturity" || params.mode_link === "none") return 0;
+  return params.mode_link === "tech" ? Number(params.tech_link) : Number(params.mode_link);
+}
+
 // "mixture" (baseline) draws each world's process mode from the weights.
 // "least_cost" prices every world under each mode and keeps the feasible one
 // with the lowest unit cost; the weights are then unused.
@@ -307,6 +334,11 @@ function simulate(n, seed, params = {}) {
   }
   if (!Number.isFinite(params.mode_choice_noise) || params.mode_choice_noise < 0)
     throw new RangeError("Mode choice noise must be finite and nonnegative.");
+  if (params.mode_link !== "none" && params.mode_link !== "tech") {
+    const r = Number(params.mode_link);
+    if (params.mode_link === "" || params.mode_link == null || !Number.isFinite(r) || r < 0 || r > 0.95)
+      throw new RangeError("mode_link must be \"none\", \"tech\" or a correlation from 0 to 0.95.");
+  }
   if (params.mode_selection === "mixture") return simulateDrawnMode(n, seed, params);
   if (params.override_mode_constraints) {
     const r = simulateDrawnMode(n, seed, params);
@@ -325,9 +357,16 @@ function selectLeastCostMode(n, seed, params) {
   const runs = PROCESS_MODES.map(mode => simulateDrawnMode(n, seed, {...params,
     ...Object.fromEntries(PROCESS_MODES.map(m => [`p_${m}`, +(m === mode)]))}));
   let rng = namedStream(seed, "mode-feasibility");
+  // With a mode link, feasibility loads on the shared breakthrough factor (lower tail = works, as for
+  // the technologies); each mode is still feasible in exactly the entered share of worlds.
+  const modeLink = modeLinkStrength(params);
+  const linkFactor = modeLink > 0 ? sharedLinkFactor(n, seed) : null;
+  const works = p => (u, i) => modeLink > 0 && p > 0 && p < 1
+    ? normCdf(Math.sqrt(modeLink) * linkFactor[i] + Math.sqrt(1 - modeLink) * invNorm(u)) < p
+    : u < p;
   const feasible = [new Array(n).fill(true),
-    sampleUniform(rng, 0, 1, n).map(u => u < params.p_feasible_perfusion),
-    sampleUniform(rng, 0, 1, n).map(u => u < params.p_feasible_continuous)];
+    sampleUniform(rng, 0, 1, n).map(works(params.p_feasible_perfusion)),
+    sampleUniform(rng, 0, 1, n).map(works(params.p_feasible_continuous))];
   rng = namedStream(seed, "mode-choice");
   // Drawn at every β so that changing β leaves all other draws unchanged.
   const gumbel = PROCESS_MODES.map(() => sampleUniform(rng, 0, 1, n)
@@ -408,6 +447,7 @@ function simulateDrawnMode(n, seed, params) {
   }
   if (params.include_seed_train) for (const key of ["seed_fedbatch", "seed_long_run"]) validateRange(params[`${key}_p5`], params[`${key}_p95`]);
   validateRange(params.max_density_o2_p5, params.max_density_o2_p95);
+  if (params.include_retention) for (const key of ["retention_per_L", "retention_capex"]) validateRange(params[`${key}_p5`], params[`${key}_p95`]);
   if (!Number.isFinite(params.gf_concentration_mg_L) || params.gf_concentration_mg_L < 0
       || !Number.isFinite(params.gf_cheap_dose_fraction) || params.gf_cheap_dose_fraction < 0 || params.gf_cheap_dose_fraction > 1)
     throw new RangeError("GF concentration must be nonnegative and dose fraction between 0 and 1.");
@@ -437,8 +477,7 @@ function simulateDrawnMode(n, seed, params) {
   const maturityDraw = sampleBetaMeanStdev(rng, params.maturity_mean, 0.20, n);
   // Numeric technology links use one shared standard-normal factor per world.
   const techLink = params.tech_link === "maturity" ? null : Number(params.tech_link);
-  const linkFactor = techLink == null ? null
-    : (() => { const lrng = namedStream(seed, "tech-link"); return Array.from({length: n}, () => boxMuller(lrng)); })();
+  const linkFactor = techLink == null ? null : sharedLinkFactor(n, seed);
   const maturityFromNormal = z => Math.min(1, Math.max(0, params.maturity_mean + 0.20 * z));
   // Breakthrough success uses the lower tail of the score, so reverse its common
   // component for maturity, where a higher value improves financing and equipment costs.
@@ -512,7 +551,14 @@ function simulateDrawnMode(n, seed, params) {
     const t_pf = sampleLognormalP5P95(rng, 1.0, 5.0, n); // Perfusion media-use multiplier
     const t_ct = sampleLognormalP5P95(rng, 0.5, 3.0, n); // Continuous media-use multiplier
     const mode_rand = sampleUniform(rng, 0, 1, n);
-    mode_labels = mode_rand.map(r => r < p0 ? "fedbatch" : r < p01 ? "perfusion" : "continuous");
+    // With a mode link, the mode score loads on the shared breakthrough factor: worlds where the
+    // breakthroughs happen (low factor) get a high score, so more of them are continuous or perfusion.
+    // The score stays uniform, so each mode keeps exactly its entered weight.
+    const modeLink = modeLinkStrength(params);
+    const mode_score = modeLink > 0
+      ? mode_rand.map((u, i) => normCdf(-Math.sqrt(modeLink) * linkFactor[i] + Math.sqrt(1 - modeLink) * invNorm(u)))
+      : mode_rand;
+    mode_labels = mode_score.map(r => r < p0 ? "fedbatch" : r < p01 ? "perfusion" : "continuous");
     density_gL    = mode_labels.map((m, i) =>
       m === "fedbatch" ? d_fb[i] : m === "perfusion" ? d_pf[i] : d_ct[i]);
     media_turnover = mode_labels.map((m, i) =>
@@ -667,6 +713,16 @@ function simulateDrawnMode(n, seed, params) {
   if (params.gf_dose_model === "media_linked" && (params.bundled_media || params.ep_gf_p10 != null))
     warnings.push("Media-linked GF dosage has no cost effect: complete medium or a direct GF cost prior takes precedence.");
 
+  // Cell retention (perfusion and continuous culture only; see REVIEW_PROVENANCE.retention).
+  // Its own random stream, so switching it on or off leaves every other draw unchanged.
+  // An expert override of density or mode constraints is treated as perfusion, as for failed runs.
+  const retentionRng = namedStream(seed, "retention");
+  const retention_per_L = sampleLognormalP5P95(retentionRng, params.retention_per_L_p5, params.retention_per_L_p95, n);
+  const retention_capex_share = sampleLognormalP5P95(retentionRng, params.retention_capex_p5, params.retention_capex_p95, n);
+  const retains = mode_labels.map(m => params.include_retention && m !== "fedbatch");
+  // Filter replacement, per kg wet biomass: litres of medium passed through × dollars per litre.
+  const retention_perkg = retains.map((on, i) => on ? L_per_kg[i] * retention_per_L[i] : 0);
+
   // VOC total: media + growth factors + supplemental proteins + other
   const voc = add(add(add(cost_media_eff, cost_recf_eff), cost_supp_protein), other_var);
 
@@ -717,7 +773,7 @@ function simulateDrawnMode(n, seed, params) {
 
     const capex_total = reactor_cost_L_avg.map((r, i) =>
       r * total_working_volume_L[i] * Math.pow(total_working_volume_L[i] / V_ref, capex_s[i] - 1) * plant_factor[i]
-        * (1 + seed_share[i])
+        * (1 + seed_share[i]) * (retains[i] ? 1 + retention_capex_share[i] : 1)
     );
 
     // Re-use the pre-sampled wacc/asset_life so the tornado chart has access
@@ -785,7 +841,10 @@ function simulateDrawnMode(n, seed, params) {
     fixed_perkg = mul(fixed_perkg, loss_factor);
     harvest_perkg = mul(harvest_perkg, loss_factor);
   }
-  const other_var_eff = mul(other_var, loss_factor);
+  // Retention filters are a consumable: reported inside "other variable costs" (so the cost lines
+  // still add up everywhere) and separately as cost_retention.
+  const retention_eff = mul(retention_perkg, loss_factor);
+  const other_var_eff = add(mul(other_var, loss_factor), retention_eff);
   const voc_eff = add(add(add(cost_media_eff, cost_recf_eff), cost_supp_protein), other_var_eff);
 
   // Total unit cost per kg wet biomass at solids fraction s
@@ -811,6 +870,10 @@ function simulateDrawnMode(n, seed, params) {
     cost_recf: scale(cost_recf_eff, out),
     cost_supp_protein: scale(cost_supp_protein, out),
     cost_other_var: scale(other_var_eff, out),
+    // Part of cost_other_var: cell-retention filters (perfusion and continuous culture only).
+    cost_retention: scale(retention_eff, out),
+    retention_per_L_samples: retention_per_L,
+    retention_capex_share_samples: retains.map((on, i) => on ? retention_capex_share[i] : 0),
     cost_capex: scale(capex_perkg, out),
     cost_fixed: scale(fixed_perkg, out),
     cost_cdmo_toll: scale(cdmo_toll_perkg, out),
@@ -836,6 +899,7 @@ function simulateDrawnMode(n, seed, params) {
     mode_selection_stats: null,
     // Input parameters for sensitivity analysis
     maturity_samples: maturity,
+    mode_samples: mode_labels,
     density_samples: scale(density_gL, s),  // g dry cells per litre
     media_turnover_samples: media_turnover,
     L_per_kg_samples: scale(L_per_kg, out),

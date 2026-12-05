@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "n": 1000000,
  "seed": 42,
  "volume_m3": {
@@ -25,7 +25,7 @@
   "p_hydro_stated": 0.75,
   "p_hydro_realised": 0.724753
  },
- "unjournal_engine": "2026-12-04.1",
+ "unjournal_engine": "2026-12-04.2",
  "rebuild_engine": "0.9.0",
  "rebuild_page": "cultured-meat-model-v0.9.7.html",
  "units": "USD per kg dry cell mass; shares of all simulated worlds (worlds with every process blocked count as not competitive)",
@@ -167,7 +167,7 @@
    "cheapest": 19.40221168115991
   },
   {
-   "name": "Unjournal engine, current defaults",
+   "name": "Unjournal engine, before filter costs and process link",
    "worlds": 1000000,
    "p5": 79.10680489329742,
    "p50": 268.41895599253115,
@@ -178,6 +178,19 @@
    "under100": 0.104613,
    "count_under36": 691,
    "cheapest": 17.827587208834558
+  },
+  {
+   "name": "Unjournal engine, current defaults",
+   "worlds": 1000000,
+   "p5": 87.93553239828304,
+   "p50": 298.9513942964927,
+   "mean": 621.9251006234143,
+   "under12": 0,
+   "under36": 0.000307,
+   "under40": 0.000705,
+   "under100": 0.076506,
+   "count_under36": 307,
+   "cheapest": 19.592606660702057
   },
   {
    "name": "Rebuild page defaults (all changes)",
