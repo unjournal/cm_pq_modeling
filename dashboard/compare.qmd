@@ -416,7 +416,7 @@ If the pure cell mass costs above are correct, hybrid products could be cheaper:
 - At 25% CM inclusion: ~$5-12/kg blended cost
 - At 3% CM inclusion (like GOOD Meat's retail product): close to plant-based cost
 
-The "right" CM inclusion rate for a marketable product is itself uncertain and depends on consumer acceptance, regulatory requirements, and what functionality the cultivated cells provide (taste, texture, nutrition). GFI notes more research is needed to identify optimal ratios.
+The "right" CM inclusion rate for a marketable product is itself uncertain and depends on consumer acceptance, regulatory requirements, and what functionality the cultivated cells provide (taste, texture, nutrition). GFI notes more research is needed to identify optimal ratios. An informal tasting with blended conventional chicken illustrates how little we know about the differences between low shares. [Cell inclusion rate and taste](inclusion-rate.qmd#chicken-stand-in-pilot).
 :::
 
 ---
