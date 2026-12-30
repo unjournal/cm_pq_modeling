@@ -450,30 +450,28 @@ function toggleViewControls() {
 }
 
 function toggleToc() {
-  const btn = document.getElementById('toggle-toc') || document.getElementById('vc-toc');
-  // Quarto TOC can be in several locations
-  const selectors = [
-    '#quarto-margin-sidebar',
-    '#TOC',
-    '.sidebar.toc-left',
-    'nav.toc',
-    '#quarto-sidebar'
-  ];
-  let toc = null;
-  for (const sel of selectors) {
-    toc = document.querySelector(sel);
-    if (toc) break;
+  const hidden = document.body.classList.toggle('page-links-hidden');
+  const control = document.getElementById('vc-toc');
+  control.textContent = hidden ? 'Show page links' : 'Hide page links';
+  control.setAttribute('aria-expanded', String(!hidden));
+  if (document.activeElement !== control) {
+    document.getElementById(hidden ? 'restore-links' : 'hide-links')?.focus();
   }
-  if (!toc) { btn.textContent = 'TOC not found'; return; }
-
-  if (toc.style.display === 'none') {
-    toc.style.display = '';
-    btn.textContent = 'Hide Table of Contents';
-  } else {
-    toc.style.display = 'none';
-    btn.textContent = 'Show Table of Contents';
-  }
+  window.dispatchEvent(new Event('resize'));
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+  const title = document.querySelector('#quarto-margin-sidebar #toc-title');
+  if (!title) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'hide-links';
+  button.textContent = 'Hide';
+  button.setAttribute('aria-label', 'Hide page links');
+  button.setAttribute('aria-controls', 'quarto-margin-sidebar');
+  button.onclick = toggleToc;
+  title.appendChild(button);
+});
 
 function hideHypothesis() {
   document.body.classList.add('hyp-force-hidden');
@@ -488,6 +486,7 @@ function hideHypothesis() {
 <!-- Fixed floating view controls — lower RIGHT, elevated 90px above Hypothes.is badge.
      Collapsible: click the VIEW header row to minimize to a slim bar. -->
 <div id="view-controls" style="position: fixed; bottom: 90px; right: 20px; z-index: 10001; background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.15); font-size: 12px; min-width: 145px; overflow: hidden;">
+  <button type="button" id="restore-links" aria-controls="quarto-margin-sidebar" onclick="toggleToc()">Show page links</button>
   <div onclick="toggleViewControls()" title="Click to expand/collapse" style="display: flex; align-items: center; padding: 6px 9px; cursor: pointer; border-bottom: 1px solid #eee; user-select: none; background: #fafafa;">
     <span style="font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; flex: 1;">View</span>
     <span id="vc-minimize" style="font-size: 15px; color: #aaa; line-height: 1;">≡</span>
@@ -495,7 +494,7 @@ function hideHypothesis() {
   <div id="view-controls-content" style="display: none; flex-direction: column; gap: 5px; padding: 8px 9px;">
     <button onclick="toggleParams()" id="vc-params" style="padding: 5px 8px; font-size: 12px; cursor: pointer; border: 1px solid #5a7a5a; border-radius: 4px; background: #e8f4e8; color: #2d4a2d; text-align: left;">◀ Parameters</button>
     <button onclick="toggleWideSidebar()" id="vc-wide-params" style="padding: 5px 8px; font-size: 12px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: #f8f9fa; text-align: left;">⟺ Wide params</button>
-    <button onclick="toggleToc()" id="vc-toc" style="padding: 5px 8px; font-size: 12px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: #f8f9fa; text-align: left;">▷ Contents</button>
+    <button onclick="toggleToc()" id="vc-toc" aria-controls="quarto-margin-sidebar" aria-expanded="true" style="padding: 5px 8px; font-size: 12px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: #f8f9fa; text-align: left;">Hide page links</button>
     <button onclick="toggleHypothesis()" id="vc-hyp" style="padding: 5px 8px; font-size: 12px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: #f8f9fa; text-align: left;">▷ Annotations</button>
     <button onclick="toggleFullWidth()" id="vc-wide" style="padding: 5px 8px; font-size: 12px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: #f8f9fa; text-align: left;">↔ Expand</button>
     <hr style="margin: 3px 0; border-color: #eee;">
@@ -521,6 +520,20 @@ function hideHypothesis() {
   width: 100% !important;
   padding-left: 1rem !important;
   padding-right: 1rem !important;
+}
+#hide-links, #restore-links {
+  font-size: 0.8rem;
+  color: #185387;
+  background: #f4f8fb;
+  border: 1px solid #b5cddd;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+#hide-links { margin-left: 0.6rem; }
+#restore-links, .page-links-hidden #quarto-margin-sidebar { display: none !important; }
+body.page-links-hidden:not(.fullwidth-mode) #restore-links { display: block !important; width: 100%; }
+@media (min-width: 992px) {
+  .page-links-hidden main.column-page-left { grid-column: page-start / page-end !important; }
 }
 /* Hide parameter sidebar and TOC in fullwidth mode */
 .fullwidth-mode .panel-sidebar,
@@ -1763,9 +1776,9 @@ ${costs(p.cost, p.threshold_cost)}
 <p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. The lower end of that range matters most. How often does the cost fall low enough for cultured meat to compete? The median is shown too.</p>
 <div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per ${what} falls below:</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${cards.map(probCard)}</div>
-<p style="font-size: 0.9em; margin: 0 0 1rem;" title="${basisLabels.chickenNote.replace(/"/g, '&quot;')}">Below the US wholesale price of boneless chicken (about $${c.central.toFixed(2)}/kg): <strong>${chicken.prob === 0 ? `none of the ${s.n.toLocaleString()} simulated worlds` : pc(chicken.prob)}</strong>. These are ingredient costs at the factory gate; none of the levels is a price-parity line.</p>
+<p style="font-size: 0.9em; margin: 0 0 1rem;" title="${basisLabels.chickenNote.replace(/"/g, '&quot;')}">Below the US wholesale price of boneless chicken (about $${c.central.toFixed(2)}/kg): <strong>${chicken.prob === 0 ? `none of the ${s.n.toLocaleString()} simulated worlds` : pc(chicken.prob)}</strong>. The targets above are production costs. A producer who meets one may still need to charge more than the wholesale price of chicken to cover packaging and delivery.</p>
 ${basisLabels.dry ? html`<div style="font-weight: 600; margin-bottom: 0.2rem;">The answer depends on how much of the product is cells</div>
-<p style="font-size: 0.88em; margin: 0; color: #444;">You can change the share under <a href="#hybrid-product">Hybrid product</a>. The 25% default is a convention (<a href="inclusion-rate.html">what products contain and what taste tests show</a>). The same simulated worlds, with other shares:</p>
+<p style="font-size: 0.88em; margin: 0; color: #444;">You can change the share under <a href="#hybrid-product">Hybrid product</a>. The default is 25%. <a href="inclusion-rate.html">How much do actual products contain?</a> The table compares different shares in the same simulated worlds.</p>
 ${rateTable}` : ""}
 <div style="font-weight: 600; margin: 1rem 0 0.4rem;">Cost at points in the range</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem;">${s.percentiles.map(pctCard)}</div>
@@ -1804,7 +1817,7 @@ html`<div style="background: #f8f9fa; padding: 1rem 1.25rem; border-left: 4px so
 {
   // Explains the two numbers in the headline (dry cell mass and hybrid product) and other bases.
   return html`<div style="background: #f4f6f8; border-left: 4px solid #7f8c8d; padding: 0.8rem 1rem; margin-bottom: 0.5rem; font-size: 0.9em;">
-${basisLabels.dry ? html`<strong>Two numbers, one cost.</strong> Dry cell mass is the model's basis: it does not change with washing or dewatering and is the natural unit for nutrients. The second number is what that cost means for a product: a kg of hybrid product with ${(results.basis.cell_inclusion_rate * 100).toFixed(0)}% cultivated cells (counted at chicken-meat moisture, ${(results.basis.target_solids_fraction * 100).toFixed(1)}% solids) and the rest plant-based ingredients at $${results.basis.filler_cost}/kg. Ingredient cost only. <strong>The ${(results.basis.cell_inclusion_rate * 100).toFixed(0)}% cell share is a convention, not a finding</strong>: there is no agreed share, and some products on sale may contain nearer 10% cells.${Math.abs(results.basis.cell_inclusion_rate - 0.10) > 1e-9 ? html` With 10% cells the median would be <strong>$${modelControls.formatMeatEquivalent(modelControls.hybridCost(quantile(results.unit_cost_dry, 0.5), {...results.basis, cell_inclusion_rate: 0.10}))}/kg</strong>.` : ""} All-cell meat at chicken-meat moisture would be <strong>$${modelControls.formatMeatEquivalent(quantile(results.unit_cost_meat_equiv, 0.5))}/kg</strong> (median). Change the inclusion rate under <em>Hybrid product</em> in the sidebar.` : ""} <strong>Other bases:</strong> median <strong>$${quantile(results.unit_cost_protein, 0.5).toFixed(0)}/kg protein</strong> (${(results.basis.protein_fraction_of_solids * 100).toFixed(0)}% of dry mass) and <strong>$${quantile(results.unit_cost_wet, 0.5).toFixed(1)}/kg wet biomass</strong> at ${(results.basis.solids_fraction * 100).toFixed(0)}% solids, the headline basis before October 26, 2026.${basisLabels.dry ? "" : html` On the default dry basis: <strong>$${quantile(results.unit_cost_dry, 0.5).toFixed(0)}/kg dry cell mass</strong> and <strong>$${modelControls.formatMeatEquivalent(quantile(results.unit_cost_hybrid, 0.5))}/kg ${basisLabels.hybrid}</strong>.`} The solids and protein shares are placeholders. ${results.effective_params.include_losses ? html`Recovery losses in harvest and washing (${(results.effective_params.recovery_loss_p5 * 100).toFixed(0)}–${(results.effective_params.recovery_loss_p95 * 100).toFixed(0)}%, 5th–95th percentile) and failed runs (by process mode) are included; together they raise in-house costs per delivered kg by a median of ${((quantile(results.loss_factor_samples, 0.5) - 1) * 100).toFixed(0)}% here (switch: <em>Recovery losses and failed runs</em>).` : html`Recovery losses and failed runs are switched off in this scenario.`} Change these, or switch the headline basis, under <em>Structural stress tests</em>. <a href="docs.html#output-basis">Why the basis matters</a>
+${basisLabels.dry ? html`<strong>Two numbers, one cost.</strong> Dry cell mass is the model's basis: it does not change with washing or dewatering and is the natural unit for nutrients. The second number is what that cost means for a product: a kg of hybrid product with ${(results.basis.cell_inclusion_rate * 100).toFixed(0)}% cultivated cells (counted at chicken-meat moisture, ${(results.basis.target_solids_fraction * 100).toFixed(1)}% solids) and the rest plant-based ingredients at $${results.basis.filler_cost}/kg. There is no agreed share, and some products on sale may contain nearer 10% cells.${Math.abs(results.basis.cell_inclusion_rate - 0.10) > 1e-9 ? html` With 10% cells the median would be <strong>$${modelControls.formatMeatEquivalent(modelControls.hybridCost(quantile(results.unit_cost_dry, 0.5), {...results.basis, cell_inclusion_rate: 0.10}))}/kg</strong>.` : ""} All-cell meat at chicken-meat moisture would be <strong>$${modelControls.formatMeatEquivalent(quantile(results.unit_cost_meat_equiv, 0.5))}/kg</strong> (median). Change the inclusion rate under <em>Hybrid product</em> in the sidebar.` : ""} <strong>Other bases:</strong> median <strong>$${quantile(results.unit_cost_protein, 0.5).toFixed(0)}/kg protein</strong> (${(results.basis.protein_fraction_of_solids * 100).toFixed(0)}% of dry mass) and <strong>$${quantile(results.unit_cost_wet, 0.5).toFixed(1)}/kg wet biomass</strong> at ${(results.basis.solids_fraction * 100).toFixed(0)}% solids, the headline basis before October 26, 2026.${basisLabels.dry ? "" : html` On the default dry basis: <strong>$${quantile(results.unit_cost_dry, 0.5).toFixed(0)}/kg dry cell mass</strong> and <strong>$${modelControls.formatMeatEquivalent(quantile(results.unit_cost_hybrid, 0.5))}/kg ${basisLabels.hybrid}</strong>.`} The solids and protein shares are placeholders. ${results.effective_params.include_losses ? html`Recovery losses in harvest and washing (${(results.effective_params.recovery_loss_p5 * 100).toFixed(0)}–${(results.effective_params.recovery_loss_p95 * 100).toFixed(0)}%, 5th–95th percentile) and failed runs (by process mode) are included; together they raise in-house costs per delivered kg by a median of ${((quantile(results.loss_factor_samples, 0.5) - 1) * 100).toFixed(0)}% here (switch: <em>Recovery losses and failed runs</em>).` : html`Recovery losses and failed runs are switched off in this scenario.`} Change these, or switch the headline basis, under <em>Structural stress tests</em>. <a href="docs.html#output-basis">Why the basis matters</a>
 </div>`;
 }
 ```
