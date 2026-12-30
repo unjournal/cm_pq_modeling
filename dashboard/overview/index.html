@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cultured chicken • Quick overview | The Unjournal</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f7f2;color:#183334;font:16px/1.5 system-ui,sans-serif;margin:0}
+a{color:#106055;text-underline-offset:4px}
+main,header{width:min(1040px,92%);margin:auto}
+header,nav,.switch,.byline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.byline{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid #c5cec8;font-size:14px}
+header strong{font: bold 23px Georgia,serif}
+header small, .eyebrow{text-transform:uppercase;letter-spacing:.1em;font-size:.73rem;color:#566b65;font-weight:650}
+h1,h2,p{margin:0}
+h1{font:normal clamp(1.9rem,4vw,3.1rem)/1.1 Georgia,serif;letter-spacing:-.025em;margin:24px 0 9px}
+h2{font:normal 1.5rem/1.2 Georgia,serif;margin:.5rem 0 1rem}
+p{max-width:80ch;color:#435852}
+.switch{margin:20px 0 14px;gap:7px}
+button{font:inherit;cursor:pointer;padding:7px 14px;border:1px solid #92aaa0;background:white;color:inherit;border-radius:6px}
+button[aria-pressed=true]{background:#105446;color:white}
+.switch strong{margin-right:6px}
+.switch a{margin-left:auto}
+section{border:1px solid #d4dcd4;background:white;border-radius:12px;display:grid;grid-template-columns:1.3fr 1fr;box-shadow:0 6px 20px #0f382007}
+article{padding:24px 28px;min-width:0}
+aside{padding:24px 28px;background:#edf3ee;border-radius:0 12px 12px 0}
+.bar{display:grid;grid-template-columns:85px 1fr 92px;align-items:center;gap:12px;margin:14px 0;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right}
+.rail{height:13px;border-radius:3px;background:#e7efed;overflow:hidden}
+.rail i{display:block;height:100%;background:#16786d}
+#benchmark{border-top:1px solid #d4dcd4;padding-top:12px;color:#324943;font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0;border-bottom:1px solid #cad6cd}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2){color:#07584d;font-weight:700}
+small{font-size:.85rem}
+nav{margin:18px 0 24px;gap:8px 22px}
+details{border-top:1px solid #c5cec8;padding:13px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px}
+details nav{margin:12px 0}
+footer{padding:18px 0 40px;font-size:.83rem;color:#60716a}
+:focus-visible{outline:3px solid #b96411;outline-offset:3px}
+@media(max-width:770px){
+header{padding:11px 0}header strong{font-size:19px}
+section{display:block}aside{border-radius:0 0 12px 12px}
+article,aside{padding:17px}
+.switch a{margin:3px 0 0;width:100%}
+.switch{font-size:.92rem;margin:14px 0}
+button{padding:7px 10px}
+.bar{gap:8px;grid-template-columns:73px 1fr 95px;font-size:.9rem;margin:11px 0}
+h2{font-size:1.3rem}
+h1{margin-top:16px}
+}
+header nav{margin:0;gap:16px}
+.full{background:#105446;color:#fff;text-decoration:none;padding:9px 15px;border-radius:6px;font-weight:600}
+.full:hover{text-decoration:underline}
+#directory{font-size:.93rem;border-left:3px solid #87b4a7;padding-left:14px;margin:20px 0}
+#directory nav{margin:8px 0 0}
+[hidden]{display:none!important}
+@media(max-width:550px){header small{font-size:.65rem}header nav{gap:10px;justify-content:space-between;width:100%}.full{padding:8px 10px}header strong{font-size:18px}}
+</style>
+<header><strong>The Unjournal</strong><small>Quick overview</small><nav aria-label="Model navigation"><a href="../guide.html">Plain-language guide</a><a class="full" href="../index.html">Open full model →</a></nav></header>
+<main>
+<h1>What would cultured chicken cost<span id="year"></span>?</h1>
+<p id="intro">We estimate what the cells and plant ingredients in a hybrid product would cost at scale. These scenarios assume a large plant exists. They don’t predict whether it will be built.</p>
+<div class="switch" hidden role="group" aria-label="Share of cultured cells"><strong>Cell share</strong><a href="../index.html#model-parameters">Adjust assumptions →</a></div>
+<p id="status" role="status">Calculating costs…</p>
+<p id="scenario" hidden>Using your model settings. <a href="./index.html">Restore defaults</a></p>
+<section aria-live="polite" hidden>
+<article>
+<div class="eyebrow" id="mix"></div>
+<h2>Share below each cost per kg</h2>
+<div id="bars"></div>
+<p id="benchmark"></p>
+</article>
+<aside>
+<div class="eyebrow">Cost per kilogram</div>
+<h2>What does the range look like?</h2>
+<table><thead><tr><th>Percentile</th><th id="product">Hybrid</th><th id="cells">Dry cells</th></tr></thead><tbody></tbody></table>
+<p style="margin-top:12px"><small id="explain"></small></p>
+</aside>
+</section>
+<div id="directory">
+<strong>Looking for the original dashboard?</strong> <a href="../index.html">The full model</a> has all the controls, charts and downloads. Use <em>Quick overview</em> to come back.
+<nav aria-label="Explore this scenario"><a href="../index.html#cost-distribution">See the distribution</a><a href="../index.html#cost-breakdown">Break down costs</a><a href="../index.html#sensitivity-analysis-tornado-chart">Which inputs matter?</a><a href="../index.html#results-summary">Open full results</a><a href="../docs.html">Formulas and sources</a></nav></div>
+<details><summary>What goes into the product and the comparison?</summary>
+<p id="recipe"></p>
+<p id="comparison">The model compares factory costs to a US wholesale price for boneless chicken breast. The default cell share is a modeling choice. A producer may still need to cover packaging and delivery. Input prices come from different years.</p>
+<nav><a href="../inclusion-rate.html">Taste and inclusion</a><a href="../docs.html#chicken-comparison">Benchmark sources</a><a href="../limits.html#estimand">Model limits</a></nav>
+</details>
+<details><summary>How does the model work?</summary>
+<nav><a href="../learn.html">How cells are grown</a><a href="../simple.html">Simplified model</a><a href="../sensitivity.html">Sensitivity methods</a><a href="../bates-rebuild.html">Alternative model</a><a href="../osullivan-tea.html">Spreadsheet comparison</a></nav>
+</details>
+<details><summary>What changed, and where can I comment?</summary>
+<nav><a href="../guide.html#recent-changes">Recent changes</a><a href="../review-response-2026-09.html">Responses to critiques</a><a href="../index.html#results-summary">Annotate the live dashboard</a></nav>
+</details>
+<footer id="source"></footer>
+</main>
+<script type="module" src="overview.mjs"></script>
+<script src="https://hypothes.is/embed.js" async></script>
+</html>

@@ -7,6 +7,7 @@ project:
     - sensitivity-methods.mjs
     - headline-results.mjs
     - distribution.mjs
+    - overview/**
     - review-2026-09-17-audit.json
     - sensitivity-shapley-2026-09.json
     - sensitivity-shapley-2026-12-04.json
@@ -18,6 +19,7 @@ project:
     - bates-rebuild-comparison-2026-12-04.json
     - five-drivers-2026-11-17.json
     - five-drivers-2026-12-04.json
+    - guide-december-comparison.json
     - osullivan-tea-2026-11-24.json
     - inclusion-rate-2026-12-02.json
     - llms.txt
@@ -32,12 +34,15 @@ website:
   twitter-card: true
   navbar:
     left:
-      - text: "Simplified model"
-        href: simple.qmd
+      - text: "Quick overview"
+        href: overview/index.html
       - text: "Main model"
         href: index.qmd
-      - text: "Alt. models"
+      - text: "Other models"
         menu:
+          - text: "Simplified model"
+            href: simple.qmd
+          - text: "---"
           - text: "Rebuild v0.9.7, first-pass edits"
             href: alt/bates-rebuild-v0.9.7.html
           - text: "Rebuild v0.9.7, as Alex shared it"
@@ -115,7 +120,17 @@ format:
           bar.style.cssText = 'position:fixed;bottom:20px;left:16px;z-index:9000;display:flex;flex-direction:column;gap:4px;';
           bar.innerHTML = '<button onclick="document.querySelectorAll(\'details\').forEach(function(d){d.setAttribute(\'open\',\'\')})" title="Expand all folds" style="padding:4px 9px;font-size:11px;cursor:pointer;border:1px solid #aaa;border-radius:5px;background:white;color:#555;opacity:0.85;box-shadow:0 1px 4px rgba(0,0,0,0.12);">▼ Expand all</button>'
                         + '<button onclick="document.querySelectorAll(\'details[open]\').forEach(function(d){d.removeAttribute(\'open\')})" title="Collapse all folds" style="padding:4px 9px;font-size:11px;cursor:pointer;border:1px solid #aaa;border-radius:5px;background:white;color:#555;opacity:0.85;box-shadow:0 1px 4px rgba(0,0,0,0.12);">▲ Collapse all</button>';
-          document.body.appendChild(bar);
+          const inline = document.getElementById('guide-folds');
+          if (inline) {
+            bar.style.cssText = 'display:flex;gap:.4rem;margin:.5rem 0';
+            const [expand, collapse] = bar.querySelectorAll('button');
+            for (const [button, open] of [[expand,true], [collapse,false]]) {
+              button.onclick = () => document.querySelectorAll('main details:not(.code-fold)').forEach(d => { d.open = open; });
+            }
+            inline.appendChild(bar);
+          } else {
+            document.body.appendChild(bar);
+          }
         });
         </script>
 

@@ -24,6 +24,13 @@ format:
         <script src="https://hypothes.is/embed.js" async></script>
 ---
 
+```{=html}
+<nav class="model-shortcuts" aria-label="Model guide">
+  <a href="overview/index.html">Quick overview</a>
+  <a href="guide.html">The model in plain terms</a>
+</nav>
+```
+
 ::: {.callout-note collapse="true"}
 ## Model version and September 17 update
 
@@ -281,6 +288,21 @@ viewof expert_priors = modelControls.expertPriorControl(new URLSearchParams(urlP
 
 ```{ojs}
 //| echo: false
+// Carry raw process weights so the main model and overview normalize them only once.
+overviewQuery = {
+  const p = new URLSearchParams({
+    target_year: target_year_s, blending_share: blending_share_s / 100,
+    p_hydro: p_hydro_s / 100, p_recfactors: p_recfactors_s / 100,
+    p_fedbatch: p_fedbatch_s / 100, p_perfusion: p_perfusion_s / 100,
+    p_continuous: p_continuous_s / 100
+  });
+  for (const [key, value] of Object.entries(expert_priors)) if (value != null) p.set(`ep_${key}`, value);
+  const destination = new URL("./overview/index.html", location.href);
+  destination.search = p;
+  for (const link of document.querySelectorAll('a[href*="overview/"]')) link.href = destination.href;
+  return p.toString();
+}
+
 // "→ Main model" carry-over link
 {
   const tot = Math.max(p_fedbatch_s + p_perfusion_s + p_continuous_s, 1);
@@ -432,6 +454,7 @@ ${costs(p.cost, p.threshold_cost)}
 <tbody>${s.byRate.map(r => html`<tr style="${r.current ? "font-weight: 600;" : ""}"><td style="padding: 0.2rem 0.8rem 0.2rem 0;">${Math.round(r.rate * 100)}% cells${r.current ? " (current setting)" : ""}</td>${r.probs.map(d => html`<td style="text-align: right; padding: 0.2rem 0.6rem;">${pc(d.prob)}</td>`)}</tr>`)}</tbody>
 </table>`;
   return html`<div style="margin-bottom: 1.5rem;">
+<p class="overview-return"><a href="overview/index.html?${overviewQuery}">Quick overview with these settings →</a></p>
 <p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. The lower end of that range matters most. How often does the cost fall low enough for cultured meat to compete? The median is shown too.</p>
 <div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per kg of hybrid product with ${Math.round(basis.cell_inclusion_rate * 100)}% cultured cells falls below:</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${s.probs.slice(0, -1).map(probCard)}</div>

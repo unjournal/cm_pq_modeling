@@ -1,0 +1,10 @@
+{
+  "engine": "2026-12-04.2",
+  "n": 30000,
+  "seed": 42,
+  "target": 10,
+  "cellShare": 0.25,
+  "before": 4186,
+  "filters": 2859,
+  "both": 3241
+}

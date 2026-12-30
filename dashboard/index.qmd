@@ -37,6 +37,8 @@ format:
   <a href="#results-summary">Results</a>
   <a href="#cost-distribution">Cost chart</a>
   <a id="go-to-model-parameters" href="#model-parameters" onclick="if (document.querySelector('.panel-sidebar.params-hidden')) toggleParams()">Parameters</a>
+  <a href="overview/index.html">Quick overview</a>
+  <a href="guide.html">The model in plain terms</a>
   <a href="simple.html">Simplified model</a>
 </nav>
 <!-- The page notes used to be seven stacked folding boxes (David, 29 Oct 2026: too much vertical space).
@@ -1537,6 +1539,11 @@ viewof media_turnover_hi = Inputs.range([1, 10], {
   // Keep the default address bare so Hypothes.is finds the canonical page.
   let timer;
   function scheduleUrlUpdate() {
+    const destination = new URL("./overview/index.html", location.href);
+    destination.search = scenarioQuery();
+    for (const link of document.querySelectorAll('a[href*="overview/"]')) {
+      link.href = destination.href;
+    }
     clearTimeout(timer);
     timer = setTimeout(() => {
       const url = new URL(location.href);
@@ -1777,6 +1784,7 @@ ${costs(p.cost, p.threshold_cost)}
 <tbody>${s.byRate.map(r => html`<tr style="${r.current ? "font-weight: 600;" : ""}"><td style="padding: 0.2rem 0.8rem 0.2rem 0;">${Math.round(r.rate * 100)}% cells${r.current ? " (current setting)" : ""}</td>${r.probs.map(d => html`<td style="text-align: right; padding: 0.2rem 0.6rem;">${pc(d.prob)}</td>`)}</tr>`)}</tbody>
 </table>` : "";
   return html`<div style="margin-bottom: 1.5rem;">
+<p class="overview-return"><a href="overview/index.html?${window.cmShareQuery?.() ?? new URLSearchParams(window.__CM_URL_STATE__)}">Quick overview with these settings →</a></p>
 <p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. The lower end of that range matters most. How often does the cost fall low enough for cultured meat to compete? The median is shown too.</p>
 <div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per ${what} falls below:</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${cards.map(probCard)}</div>
