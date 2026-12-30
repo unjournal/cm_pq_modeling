@@ -78,7 +78,7 @@ This document provides complete technical documentation for the cultured chicken
 
 **Inputs:** density in g dry cells per litre; \$/kg inputs (contract toll, expert cost priors) per kg dry; direct medium use in litres per kg dry; nutrient yield in g dry cells per litre of medium.
 
-**Old output:** the previous per-wet-kg headline is one switch away (`cost_basis: "wet"`, *Structural stress tests → Cost basis* on the Advanced page) and reproduces the earlier results exactly. At 20% solids, dry cost × 0.20 equals the old wet cost draw for draw. Default dry figures are therefore about five times the old ones: median about \$213/kg dry against \$43 per wet kg.
+**Old output:** the previous per-wet-kg headline is one switch away (`cost_basis: "wet"`, *Structural stress tests → Cost basis* on the main model page) and reproduces the earlier results exactly. At 20% solids, dry cost × 0.20 equals the old wet cost draw for draw. Default dry figures are therefore about five times the old ones: median about \$213/kg dry against \$43 per wet kg.
 :::
 
 ### Why the output basis matters {#output-basis}
@@ -87,7 +87,7 @@ Harvested cells are mostly water. A "kg of wet cell biomass" can include more or
 
 **Dry cell mass** does not change with washing or dewatering, maps directly to nutrition (protein is a fixed share of it), and is the natural basis for nutrient stoichiometry: how many grams of glucose, amino acids or litres of medium it takes to build a gram of cells. That is why it is now the primary basis. Cell number is not used as a cost basis, because mass per cell varies with growth rate and phase.
 
-The **hybrid product** is there for intuition and for comparisons with chicken. Cells are first put on chicken meat's water content (chicken muscle is roughly 25–30% dry matter, so a kilogram of all-cell, chicken-like mass holds 0.275 kg of dry cell mass); a kilogram of hybrid product then contains `cell_inclusion_rate` kg of that (25%) and the rest plant-based ingredients at `filler_cost` (\$3/kg). There is no consensus inclusion rate. GOOD Meat 3, sold in Singapore from 2024, was 3% cultivated chicken; hybrid meat products are often described as 20–50% non-meat; earlier products were reported at around 30–70% cells. Stated shares of products, the sensory evidence, and how the chance of matching chicken's price changes with the share are collected on [Cell inclusion rate and taste](inclusion-rate.qmd). 25% and \$3/kg were the Advanced page's existing blend defaults and are conventions, adjustable under *Hybrid product*. The figure is an ingredient cost: forming, texturization, packaging and margins are excluded, and the filler cost is a rough placeholder. Cost per kg **protein** is reported because protein is the nutritionally relevant quantity.
+The **hybrid product** is there for intuition and for comparisons with chicken. Cells are first put on chicken meat's water content (chicken muscle is roughly 25–30% dry matter, so a kilogram of all-cell, chicken-like mass holds 0.275 kg of dry cell mass); a kilogram of hybrid product then contains `cell_inclusion_rate` kg of that (25%) and the rest plant-based ingredients at `filler_cost` (\$3/kg). There is no consensus inclusion rate. GOOD Meat 3, sold in Singapore from 2024, was 3% cultivated chicken; hybrid meat products are often described as 20–50% non-meat; earlier products were reported at around 30–70% cells. Stated shares of products, the sensory evidence, and how the chance of matching chicken's price changes with the share are collected on [Cell inclusion rate and taste](inclusion-rate.qmd). 25% and \$3/kg were the main model page's existing blend defaults and are conventions, adjustable under *Hybrid product*. The figure is an ingredient cost: forming, texturization, packaging and margins are excluded, and the filler cost is a rough placeholder. Cost per kg **protein** is reported because protein is the nutritionally relevant quantity.
 
 **How sources report their basis, and how the model converts.** Source studies report density and cost in at least three ways:
 
@@ -112,7 +112,7 @@ $$\text{cost per kg hybrid} = \text{cost per kg dry} \times \texttt{target\_soli
 
 $$\text{cost per kg protein} = \frac{\text{cost per kg dry}}{\texttt{protein\_fraction\_of\_solids}}$$
 
-At the current defaults (engine `2026-12-04.2`, seed 42, 30,000 draws) the median is about \$299 per kg dry cell mass and \$22.79 per kg of hybrid product; 0.08% of draws are under \$5/kg hybrid, 10.8% under \$10, 54.0% under \$25 and 78.6% under \$50 (see [cell-retention filters and the process link](#cell-retention) for the step from engine `2026-12-04.1`). Before the moderate link became the default (engine `2026-11-17.1`, seed 42, 30,000 draws) the median is about \$270 per kg dry cell mass, \$20.78 per kg of hybrid product and \$415 per kg protein; all-cell mass at chicken-meat moisture would be \$74.12 per kg, and the wet basis gives \$53.91. On the hybrid-product thresholds, 0.15% of draws are under \$5/kg, 13.4% under \$10, 58.3% under \$25 and 81.5% under \$50. Under engine `2026-11-09.1`, before the [two corrections of November 17](#maturity-factor), these were \$289, \$22.11, \$444, \$79.44 and \$57.78, with 0.1%, 12.0%, 55.6% and 80.0% under the thresholds. Under engine `2026-11-07.2`, before the [growth-factor dose was linked to medium use](#gf-dose-linked) on November 9, these were \$276, \$21.25, \$425, \$76.00 and \$55.27, with 0.1%, 11.6%, 58.2% and 84.0% under the thresholds. Before the [physical-consistency additions](#physical-consistency) of November 7, 2026 (engine `2026-10-29.1`) they were \$213, \$16.90, \$328, \$58.60 and \$42.62, with 1.0%, 23.6%, 67.2% and 87.5% under the thresholds. The [Advanced Model results](index.html#results-summary) show the current defaults. The \$2.25 of filler in every kg puts a floor under the hybrid cost, and \$5/kg hybrid corresponds to about \$40 per kg dry, \$10 to about \$113 and \$25 to about \$331. (On the all-cell meat-equivalent thresholds used from 26 to 29 October: 0.7% under \$10 and 15.8% under \$25; on the old wet thresholds: 2.7% and 27.7%.) Since November 7, 2026 the default includes recovery losses in harvest and washing (see [physical consistency](#physical-consistency)); the harvest placeholder below adds a processing cost on top.
+At the current defaults (engine `2026-12-04.2`, seed 42, 30,000 draws) the median is about \$299 per kg dry cell mass and \$22.79 per kg of hybrid product; 0.08% of draws are under \$5/kg hybrid, 10.8% under \$10, 54.0% under \$25 and 78.6% under \$50 (see [cell-retention filters and the process link](#cell-retention) for the step from engine `2026-12-04.1`). Before the moderate link became the default (engine `2026-11-17.1`, seed 42, 30,000 draws) the median is about \$270 per kg dry cell mass, \$20.78 per kg of hybrid product and \$415 per kg protein; all-cell mass at chicken-meat moisture would be \$74.12 per kg, and the wet basis gives \$53.91. On the hybrid-product thresholds, 0.15% of draws are under \$5/kg, 13.4% under \$10, 58.3% under \$25 and 81.5% under \$50. Under engine `2026-11-09.1`, before the [two corrections of November 17](#maturity-factor), these were \$289, \$22.11, \$444, \$79.44 and \$57.78, with 0.1%, 12.0%, 55.6% and 80.0% under the thresholds. Under engine `2026-11-07.2`, before the [growth-factor dose was linked to medium use](#gf-dose-linked) on November 9, these were \$276, \$21.25, \$425, \$76.00 and \$55.27, with 0.1%, 11.6%, 58.2% and 84.0% under the thresholds. Before the [physical-consistency additions](#physical-consistency) of November 7, 2026 (engine `2026-10-29.1`) they were \$213, \$16.90, \$328, \$58.60 and \$42.62, with 1.0%, 23.6%, 67.2% and 87.5% under the thresholds. The [Main model results](index.html#results-summary) show the current defaults. The \$2.25 of filler in every kg puts a floor under the hybrid cost, and \$5/kg hybrid corresponds to about \$40 per kg dry, \$10 to about \$113 and \$25 to about \$331. (On the all-cell meat-equivalent thresholds used from 26 to 29 October: 0.7% under \$10 and 15.8% under \$25; on the old wet thresholds: 2.7% and 27.7%.) Since November 7, 2026 the default includes recovery losses in harvest and washing (see [physical consistency](#physical-consistency)); the harvest placeholder below adds a processing cost on top.
 
 ### Physical consistency (November 7, 2026) {#physical-consistency}
 
@@ -120,7 +120,7 @@ At the current defaults (engine `2026-12-04.2`, seed 42, 30,000 draws) the media
 **Provisional, not yet reviewed by engineers.** These additions were made on David Reinstein's decision after discussion with the team, with ranges researched by an AI assistant from the sources below. They still need checking by people with engineering and cell-culture expertise (Katharina Brenner and Denis O'Sullivan have been asked). Treat the ranges as placeholders with stated sources, not as settled estimates.
 :::
 
-Before engine `2026-11-07.1` the model drew density, medium use and cycle time independently, with "no oxygen-transfer, nutrient-balance, or washout test" rejecting impossible combinations, and left out losses and seed reactors. The cheapest simulated worlds, the ones closest to parity, were the most affected: in the cheapest 5% each litre of medium had to build more than 30 g of dry cells, several times what the nutrients in current media formulations can support. Engine `2026-11-07.1` adds four pieces. Each can be switched off under *Structural stress tests* on the Advanced page.
+Before engine `2026-11-07.1` the model drew density, medium use and cycle time independently, with "no oxygen-transfer, nutrient-balance, or washout test" rejecting impossible combinations, and left out losses and seed reactors. The cheapest simulated worlds, the ones closest to parity, were the most affected: in the cheapest 5% each litre of medium had to build more than 30 g of dry cells, several times what the nutrients in current media formulations can support. Engine `2026-11-07.1` adds four pieces. Each can be switched off under *Structural stress tests* on the main model page.
 
 | Piece | Default | What it does | Range (p5–p95) and sources |
 |---|---|---|---|
@@ -156,7 +156,7 @@ The floor binds in about 38% of worlds, mostly the high-density ones. Losses rai
 \* The filter costs are provisional. The ranges come from two published plant designs (Humbird 2021; Pasitka and colleagues 2024) that rest on the same supplier price, and no engineer has reviewed them. The low end of the range was not re-checked against its source. Reactor-size limits and medium hold tanks for perfusion and continuous culture are still not modelled, so those two processes probably still look somewhat too cheap.
 :::
 
-**Filter costs.** Perfusion and continuous culture keep the cells inside the reactor while fresh medium flows through. That needs cell-retention filters and the equipment to run them. Before engine `2026-12-04.2` the model charged nothing for either, so these two processes looked cheaper than they are. Nearly all of the cheapest simulated worlds (about 99% of those under \$10 per kg of hybrid product) use one of these two processes, so the omission flattered the low-cost end. Fed-batch culture pays neither charge. The setting is `include_retention`, under *Structural stress tests* on the Advanced page.
+**Filter costs.** Perfusion and continuous culture keep the cells inside the reactor while fresh medium flows through. That needs cell-retention filters and the equipment to run them. Before engine `2026-12-04.2` the model charged nothing for either, so these two processes looked cheaper than they are. Nearly all of the cheapest simulated worlds (about 99% of those under \$10 per kg of hybrid product) use one of these two processes, so the omission flattered the low-cost end. Fed-batch culture pays neither charge. The setting is `include_retention`, under *Structural stress tests* on the main model page.
 
 | Piece | What it does | Range (p5–p95) and sources |
 |---|---|---|
@@ -172,7 +172,7 @@ The floor binds in about 38% of worlds, mostly the high-density ones. Losses rai
 - Humbird limits perfusion reactors to 2 m³ because of the capacity of today's filter units, and names higher-throughput retention devices as a possible advance. Whether that limit should bind for the best plant available in 2036 is a judgment call. It is not modelled.
 - Medium hold tanks, and cheaper devices such as settlers, centrifuges or reusable ceramic membranes, are not modelled; no costed source was found for them.
 
-**The process link.** Before engine `2026-12-04.2`, which process a simulated world used was drawn independently of whether the [ingredient breakthroughs](#technology-breakthrough-dependence) happened. By default the process draw now shares the same underlying factor, with the same strength (a correlation of 0.3 between the underlying scores), in the order fed-batch, perfusion, continuous. Worlds where the breakthroughs happen are therefore more often perfusion or continuous worlds: with the link, continuous culture is used in about 34% of the worlds where hydrolysates work and about 18% of the worlds where they do not; without it, about 30% in both. Each process keeps exactly the weight entered (20%, 50% and 30% by default). Under [least-cost mode selection](#least-cost-mode-selection) the same link applies to whether perfusion and continuous culture are feasible. **No source gives this correlation.** It is a scenario assumption, like the breakthrough link itself, on the reasoning that technical successes tend to arrive together. Because it makes the low-cost end depend more on perfusion and continuous culture, it was added only together with the filter costs. The setting is `mode_link`, beside the breakthrough link on the Advanced page; it has no effect under the original maturity link.
+**The process link.** Before engine `2026-12-04.2`, which process a simulated world used was drawn independently of whether the [ingredient breakthroughs](#technology-breakthrough-dependence) happened. By default the process draw now shares the same underlying factor, with the same strength (a correlation of 0.3 between the underlying scores), in the order fed-batch, perfusion, continuous. Worlds where the breakthroughs happen are therefore more often perfusion or continuous worlds: with the link, continuous culture is used in about 34% of the worlds where hydrolysates work and about 18% of the worlds where they do not; without it, about 30% in both. Each process keeps exactly the weight entered (20%, 50% and 30% by default). Under [least-cost mode selection](#least-cost-mode-selection) the same link applies to whether perfusion and continuous culture are feasible. **No source gives this correlation.** It is a scenario assumption, like the breakthrough link itself, on the reasoning that technical successes tend to arrive together. Because it makes the low-cost end depend more on perfusion and continuous culture, it was added only together with the filter costs. The setting is `mode_link`, beside the breakthrough link on the main model page; it has no effect under the original maturity link.
 
 **Effect on the defaults** (seed 42, 30,000 draws):
 
@@ -564,7 +564,7 @@ The production-time range (p5–p95 0.5–5 days) is a scenario assumption. For 
 **The target year (also corrected on November 17).** The model used to multiply the maturity slider by a factor for the target year (0.8 for 2036, 0.55 for 2026), so an earlier year lowered every technology probability. But the probabilities are already entered as "by the target year", so this counted the passage of time twice. The effect was small (about 3 percentage points per technology between 2026 and 2036). The factor is now held at its 2036 value whatever year is chosen, so the year only labels the scenario and the default results are unchanged.
 :::
 
-The Advanced Model offers *Independent maturity channels* under structural stress tests. With a numeric breakthrough link selected, this separates the financing and reactor-cost draws from the common breakthrough factor while preserving their individual maturity distributions. The numeric setting still governs how often the three breakthroughs coincide. With the original maturity link selected, *Independent maturity channels* separates the maturity draws for the breakthroughs too.
+The Main model offers *Independent maturity channels* under structural stress tests. With a numeric breakthrough link selected, this separates the financing and reactor-cost draws from the common breakthrough factor while preserving their individual maturity distributions. The numeric setting still governs how often the three breakthroughs coincide. With the original maturity link selected, *Independent maturity channels* separates the maturity draws for the breakthroughs too.
 
 **Why should these be correlated?** The underlying logic is not that technology *causes* cheaper financing or vice versa. Rather, both are driven by a common set of enabling conditions -- investor confidence, regulatory clarity, talent availability, and demonstrated unit economics. In a world where the cultured meat industry develops well by the projection year, we would expect *both* technological breakthroughs *and* improved financing terms, because both flow from the same underlying industry momentum. See the [detailed explanation below](#why-should-technology-success-correlate-with-cheaper-financing) for the full causal story.
 
@@ -719,20 +719,20 @@ This produces the histograms and probability thresholds shown in the dashboard.
 ::: {.callout-note collapse="true"}
 ## September 17 structural alternatives {#structural-alternatives}
 
-The [response to Reports 5 and 6](review-response-2026-09.qmd#structures) documents three optional choices in Advanced:
+The [response to Reports 5 and 6](review-response-2026-09.qmd#structures) documents three optional choices in the main model:
 
 - **Independent maturity channels:** with the original link, separate Beta draws for hydrolysates, growth factors, supplemental proteins, financing and equipment. With a numeric link, separate maturity draws for financing and equipment while retaining the selected correlation among the three breakthroughs.
 - **Direct fresh-media intensity:** sample L/kg from a user-specified p5–p95 lognormal, replacing $(1000/D)T$. Initial 8–60 L/kg endpoints are an illustrative stress range, not fitted evidence. Density still determines reactor volume.
 - **Media-linked GF dose:** fresh L/kg × concentration in mg/L / 1000 × regime dose fraction. Initial concentration 0.102 mg/L reuses the earlier formulation assumption; cheap-regime fraction 0.4 approximates the earlier median-dose ratio. Both are editable, provisional assumptions. *Since November 9, 2026 this is the default* ([correction](#gf-dose-linked)); the separate g/kg prior is the alternative.
 
-Direct media or GF $/kg priors override their respective equations. Complete-medium accounting includes proteins once and overrides separate GF costs. The controls and comparison report these precedence rules. The Simple view fixes all three structures at their baseline choices; its custom priors use the same fitter as Advanced.
+Direct media or GF $/kg priors override their respective equations. Complete-medium accounting includes proteins once and overrides separate GF costs. The controls and comparison report these precedence rules. The simplified view fixes all three structures at their baseline choices; its custom priors use the same fitter as the main model.
 
 Each Monte Carlo draw is a hypothetical plant/process scenario. The model does not simulate an industry output-weighted average, a frontier plant, or the probability of commercial scale. Source dollars remain unnormalized. The October 2026 [least-cost mode selection](#least-cost-mode-selection) option makes only the process choice a frontier choice.
 :::
 
 ## Expert Priors: Customizing Uncertainty Ranges {#expert-priors}
 
-The Simplest Model includes a collapsible "Set my own uncertainty ranges" panel that lets you override the model's built-in distributions for the three biggest cost drivers. This section explains what that means and how to use it.
+The Simplified model includes a collapsible "Set my own uncertainty ranges" panel that lets you override the model's built-in distributions for the three biggest cost drivers. This section explains what that means and how to use it.
 
 ### What the model's built-in ranges represent
 
@@ -1019,7 +1019,7 @@ The **custom reactor ratio** represents the installed cost of food-grade equipme
 
 ## CDMO Production Model {#cdmo-production-model}
 
-*Used in:* [In-house vs. CDMO comparison on the Advanced model page](index.qmd#in-house-vs-cdmo-comparison)
+*Used in:* [In-house vs. CDMO comparison on the Main model page](index.qmd#in-house-vs-cdmo-comparison)
 
 A **CDMO (Contract Development and Manufacturing Organization)** is a company that manufactures products on behalf of other companies, charging a per-unit toll fee. The dashboard includes a CDMO mode toggle that replaces in-house CAPEX and Fixed OPEX with a sampled toll fee.
 
@@ -1066,7 +1066,7 @@ The comparison chart in the dashboard shows the full distribution difference. In
 
 ## Process Mode {#process-mode}
 
-*Used in:* [Process mode sliders on the Advanced model page](index.qmd#process-mode-controls)
+*Used in:* [Process mode sliders on the Main model page](index.qmd#process-mode-controls)
 
 The model draws an illustrative process label, then samples density and media use from the corresponding lognormal distributions. The p5–p95 ranges are soft priors, not engineering limits. No oxygen-transfer, nutrient-balance, or washout test rejects infeasible draws. Perfusion can itself operate continuously, so these labels are not a mutually exclusive engineering taxonomy; read “continuous” here as the model's recycling-oriented scenario.
 
@@ -1088,7 +1088,7 @@ Weights are user-adjustable in the dashboard and auto-normalised to sum to 1. Th
 
 ### Least-cost mode selection (opt-in, October 2026) {#least-cost-mode-selection}
 
-*Used in:* **How the mode is chosen**, beside the process-mode weights on the [Advanced model page](index.qmd#process-mode-controls). Default: off ("Draw mode by weights").
+*Used in:* **How the mode is chosen**, beside the process-mode weights on the [Main model page](index.qmd#process-mode-controls). Default: off ("Draw mode by weights").
 
 **Why.** A process mode is only used if it is the cheapest method that is technically feasible and permitted. The baseline weights ask the user to make that comparison mentally, and the drawn mode cannot respond to other inputs in the same world. For example, Ark Biotech's TEA finds fed-batch lower in COGS when medium is expensive and continuous lower in CapEx ([Ark Biotech, 2023](https://uploads-ssl.webflow.com/628c84a07fc3884718667dbf/64acb656a98483e9a5921b83_Ark%20TEA%20v20230710.pdf)). The alternative asks for feasibility instead and lets the model make the cost comparison.
 
@@ -1149,7 +1149,7 @@ Separable accounting also better matches the future state of the cultured meat i
 
 ## Sensitivity Analysis: Dollar-Swing Metric {#sensitivity-analysis-dollar-swing-metric}
 
-*Used in:* [the tornado chart on the Advanced model page](index.qmd#sensitivity-analysis-tornado-chart) · [Sensitivity methods page](sensitivity.qmd) (alternatives, with live numbers)
+*Used in:* [the tornado chart on the Main model page](index.qmd#sensitivity-analysis-tornado-chart) · [Sensitivity methods page](sensitivity.qmd) (alternatives, with live numbers)
 
 The tornado chart on the dashboard answers: **which parameters move the cost estimate the most?** This section explains exactly what is computed and how to read the result.
 

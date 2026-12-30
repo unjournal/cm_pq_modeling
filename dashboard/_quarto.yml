@@ -31,9 +31,9 @@ website:
   twitter-card: true
   navbar:
     left:
-      - text: "Simplest Model"
+      - text: "Simplified model"
         href: simple.qmd
-      - text: "Advanced Model"
+      - text: "Main model"
         href: index.qmd
       - text: "Alt. models"
         menu:

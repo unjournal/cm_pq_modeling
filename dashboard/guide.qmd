@@ -13,16 +13,18 @@ What would it take for a large plant to make cultured chicken cheaply in 2036? T
 
 *Updated 4 December 2026. Originally written by Claude (AI) with David Reinstein on 17 November. The [simulation results](five-drivers-2026-12-04.json) use the current defaults. The model still needs review by engineers and cell-culture experts.*
 
-## What’s changed in the model? {#recent-changes}
+<details id="recent-changes"><summary><strong>What’s changed in the model?</strong></summary>
 
 - **New on 4 December: two of the three production processes now pay for their filters.\*** Perfusion and continuous culture keep the cells in the reactor with filters. The model used to charge nothing for them, which made the cheapest outcomes look cheaper than they should. With the charge included, the chance that a hybrid product costs under \$10 per kg falls from about 14% to about 11%. [How the filter costs were set, and what is weak about them](docs.qmd#cell-retention)
-- **New on 4 December: the production process is linked to the breakthroughs.** Worlds where the ingredient breakthroughs happen are now more often worlds where perfusion or continuous culture is used. No source gives the strength of this link; it is an assumption, and you can switch it off beside the breakthrough link in the Advanced Model. [What the link does](docs.qmd#cell-retention)
+- **New on 4 December: the production process is linked to the breakthroughs.** Worlds where the ingredient breakthroughs happen are now more often worlds where perfusion or continuous culture is used. No source gives the strength of this link; it is an assumption, and you can switch it off beside the breakthrough link in the Main model. [What the link does](docs.qmd#cell-retention)
 - **The plant needs enough nutrients to grow the cells.** The November model sets a minimum for fresh medium based on how much cell mass a litre can support. Using more medium also means buying more growth factors. The model now allows for failed runs, losses at harvest and the equipment needed to grow the starter cells. [How the plant costs are calculated](docs.qmd#physical-consistency)
 - **Related breakthroughs now tend to arrive together.** If a plant can use cheap plant-based medium, it is somewhat more likely to have cheap growth factors too. The new default assumes a moderate link. Cheap growth factors and other food-grade proteins could benefit from the same suppliers. The strength of that link is still a judgment call. [Compare the settings and see what changes](#breakthrough-links)
 - **You can compare assumptions across models.** Alex Bates’s rebuild helped identify two corrections. One matters whenever both types of medium are available. The plant now buys the cheaper one. Denis O’Sullivan’s spreadsheet offers another way to cost the medium, starting from the quantities and prices of its nutrients. [Bates comparison](bates-rebuild.qmd) · [O’Sullivan comparison](osullivan-tea.qmd)
-- **You can share the assumption you want to discuss.** In the Advanced Model, use *Copy link* beside a parameter group or result. It opens that spot with your settings. For example, try changing the share of cultured cells in the finished product and sharing the result. [Open the hybrid-product settings](index.html#hybrid-product) · [What we know about cell share and taste](inclusion-rate.qmd)
+- **You can share the assumption you want to discuss.** In the Main model, use *Copy link* beside a parameter group or result. It opens that spot with your settings. For example, try changing the share of cultured cells in the finished product and sharing the result. [Open the hybrid-product settings](index.html#hybrid-product) · [What we know about cell share and taste](inclusion-rate.qmd)
 
 \* The filter costs are provisional. The ranges come from two published plant designs (Humbird 2021; Pasitka and colleagues 2024) that rest on the same supplier price, and no engineer has reviewed them. The low end of the range was not re-checked against its source. Reactor-size limits and medium hold tanks for perfusion and continuous culture are still not modelled, so those two processes probably still look somewhat too cheap.
+
+</details>
 
 ```{ojs}
 //| echo: false
@@ -46,7 +48,7 @@ headStyle = "padding:5px 8px;border-bottom:2px solid #bbb;text-align:right;verti
 html`<ul>
 <li>The model works out what it would cost to produce one kilogram of cultured chicken cells (weighed dry) in a large, well-run plant using the technology of 2036. It does this ${fd.n.toLocaleString("en-US")} times, each time with a different combination of plausible inputs. Each run is one "simulated world".</li>
 <li>Although the model has about thirty inputs, the cost comes down to <strong>five numbers</strong>, and three of them (all about the liquid the cells grow in) account for nearly all of the uncertainty.</li>
-<li>At the default share of cells, only ${belowWholesale.toLocaleString("en-US")} of ${fd.n.toLocaleString("en-US")} simulated worlds ${belowWholesale === 1 ? "has" : "have"} a hybrid ingredient cost below ${money(wholesaleHybrid.hybrid)} per kg, about the US wholesale price of chicken. In the median world, the cells cost ${money(fd.total.p50)} per kg dry, or about ${money(fd.price_lines[6].hybrid)} in ingredients for a kg of hybrid product.</li>
+<li>At the default share of 25% cells, only ${belowWholesale.toLocaleString("en-US")} of ${fd.n.toLocaleString("en-US")} simulated worlds ${belowWholesale === 1 ? "has" : "have"} a hybrid ingredient cost below ${money(wholesaleHybrid.hybrid)} per kg, about the US wholesale price of chicken. In the median world, the cells cost ${money(fd.total.p50)} per kg dry, or about ${money(fd.price_lines[6].hybrid)} in ingredients for a kg of hybrid product.</li>
 <li><strong>Running the plant and paying for it set a floor.</strong> Even if medium and growth factors were free, a kg of dry cells would cost about ${money(fd.floor.p50)} in a typical world, and only ${share(fd.floor.share_of_worlds_below["36"])} of worlds would come in under $36.</li>
 <li>The arithmetic has been checked carefully. Most of the input ranges have not: many are placeholders without a source. So the model is best read as "what would have to be true for cultured meat to be cheap", not as a forecast.</li>
 </ul>`
@@ -85,7 +87,7 @@ The cost of a kilogram of dry cells is:
 }
 ```
 
-**How to read it.**
+<details id="reading-the-table"><summary><strong>How to read it</strong></summary>
 
 ```{ojs}
 //| echo: false
@@ -95,6 +97,8 @@ html`<ul>
 <li>For comparison with published work: Pasitka and colleagues (2024) priced their medium at $0.63 a litre (stated in the paper's abstract). Alex Bates's <a href="https://docs.google.com/document/d/1yjP2WTf3bWa_OjaTolOXJXydQDxH4ZsbcXMPOdrz2mo/edit">literature review</a> reports that their 20-day test run in a 1.8-litre vessel used about 64 litres of medium per kg of wet cells. That would be roughly 210 to 320 litres per kg of dry cells, depending on how much water the cells are assumed to hold, which is close to the model's typical world (${Math.round(A.drivers.litres)} litres). We could not confirm the 64-litre figure ourselves, because the paper's main text is behind a paywall. The paper's design for a full-size plant assumes much less medium: about 22 litres per kg of wet cells, or roughly 75 to 110 litres per kg dry (our calculation from its supplementary tables: $14.11 of nutrients per kg of wet cells at $0.63 a litre). Even that is well above the ${Math.round(C.drivers.litres)} litres of the worlds under $36.</li>
 </ul>`
 ```
+
+</details>
 
 ### Which of the five matters most?
 
@@ -169,7 +173,7 @@ So the developments that matter are few: **a dense production process (perfusion
 
 ### Do the breakthroughs arrive together? {#breakthrough-links}
 
-The model assigns separate chances to cheaper hydrolysate medium, cheaper growth factors and affordable food-grade supplemental proteins. A stronger link makes these breakthroughs more likely to succeed together or fall short together. The model starts with a moderate link. Since 4 December the production process shares it: breakthrough worlds are more often perfusion or continuous worlds. At the default maturity, the overall chance of each breakthrough is the percentage you enter. The link changes how often those successes coincide. The two protein breakthroughs may be more closely linked because they share some suppliers and scale-up costs. Hydrolysates face separate supply and consistency constraints. [Open the breakthrough link in the Advanced Model](index.html?tech_link=0.3#breakthrough-links) or [read the evidence and assumptions](docs.qmd#technology-breakthrough-dependence).
+The model assigns separate chances to cheaper hydrolysate medium, cheaper growth factors and affordable food-grade supplemental proteins. A stronger link makes these breakthroughs more likely to succeed together or fall short together. The model starts with a moderate link. Since 4 December the production process shares it: breakthrough worlds are more often perfusion or continuous worlds. At the default maturity, the overall chance of each breakthrough is the percentage you enter. The link changes how often those successes coincide. The two protein breakthroughs may be more closely linked because they share some suppliers and scale-up costs. Hydrolysates face separate supply and consistency constraints. [Open the breakthrough link in the Main model](index.html?tech_link=0.3#breakthrough-links) or [read the evidence and assumptions](docs.qmd#technology-breakthrough-dependence).
 
 <details><summary><strong>Compare the settings</strong></summary>
 
@@ -192,7 +196,7 @@ The pages quote costs in three ways, which is a common source of confusion:
 
 - **Per kg of dry cells.** This is what the model calculates. Cells are mostly water, so a kg of dry cells is several kg of meat.
 - **Per kg of meat made only of cells,** at the water content of chicken meat. This is the dry-cell cost multiplied by 0.275.
-- **Per kg of a "hybrid" product:** cells mixed with plant-based ingredients costing \$3 a kg. This is how products are likely to be sold, and it is what the threshold cards on the main model page use.
+- **Per kg of a "hybrid" product:** cells mixed with plant-based ingredients costing \$3 a kg. This is how products are likely to be sold, and it is what the headline results on the main model page use.
 
 ::: {.callout-warning}
 ## The hybrid figures assume 25% cells. That is a convention, not a finding.
@@ -211,17 +215,17 @@ html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:1
   <th style="${headStyle}">Share of simulated worlds below it</th>
 </tr></thead>
 <tbody>${fd.price_lines.map(l => html`<tr>
-  <td style="${cellStyle};text-align:left;white-space:normal">${l.label}</td>
+  <td style="${cellStyle};text-align:left;white-space:normal">${l.label.replace('Main page threshold card: hybrid product', 'Hybrid product (25% cells)').replace('Hybrid product at the wholesale', 'Hybrid product (25% cells) at the wholesale')}</td>
   <td style="${cellStyle}">${money(l.dry)}</td><td style="${cellStyle}">${money(l.all_cell_meat)}</td><td style="${cellStyle}">${money(l.hybrid)}</td><td style="${cellStyle}">${money(l.hybrid_low_share)}</td>
   <td style="${cellStyle}">${share(l.share_of_worlds_below)}</td></tr>`)}</tbody></table></div>`
 ```
 
-Two things follow from this table.
+For the mass-market comparison, we use conventional wholesale chicken. A retail price for organic chicken breast answers a different question because the cut, production method, and sales channel all matter. A premium product might help producers learn to cut costs, but selling it would tell us little about whether they can compete at wholesale prices.
 
 ```{ojs}
 //| echo: false
 html`<ol>
-<li><strong>The threshold cards on the main page are not parity lines.</strong> Wholesale chicken costs about $3.50 per kg. A hybrid product at $10 per kg is nearly three times that. So "about ${share(fd.price_lines[4].share_of_worlds_below)} of worlds are under $10 per kg of hybrid product" and "almost no worlds are price-competitive with chicken" are both true. They refer to different lines.</li>
+<li><strong>A $10 target differs from wholesale parity.</strong> Wholesale chicken costs about $3.50 per kg. A hybrid product at $10 per kg is nearly three times that. So "about ${share(fd.price_lines[4].share_of_worlds_below)} of worlds are under $10 per kg of hybrid product" and "almost no worlds are price-competitive with chicken" are both true. They refer to different lines.</li>
 <li><strong>A hybrid product hides most of the cell cost.</strong> With 25% cells, three quarters of it is cheap filler, so cells at $36 per kg dry give a hybrid at ${money(fd.price_lines[2].hybrid)} per kg. With 10% cells the same cells give ${money(fd.price_lines[2].hybrid_low_share)}, and even the model's typical world gives ${money(fd.price_lines[6].hybrid_low_share)}. That is why hybrid figures look so much closer to chicken than cell figures do, and why a product with few cells can be sold at a price near premium chicken while its cells remain expensive.</li>
 </ol>`
 ```
@@ -293,13 +297,13 @@ Each question is about a large plant built with the best technology available in
 - **Hydrolysate:** a cheap digest of plant or yeast protein that could replace the purified amino acids in medium.
 - **Hybrid product:** a product that is part cultured cells and part plant-based ingredients. These pages assume one quarter cells.
 - **Maturity:** a model setting for how far the industry has developed by the target year. Higher maturity raises the assumed chances of technical success. The [breakthrough link](#breakthrough-links) sets how strongly the three ingredient breakthroughs tend to coincide.
-- **Price-competitive zone:** on Alex Bates's page, cells costing between \$12 and \$36 per kg dry, that is, between matching ordinary chicken and matching organic chicken.
+- **Price-competitive zone:** on Alex Bates's page, cells costing between \$12 and \$36 per kg dry, with the upper end set at three times the lower end as a rough allowance for a premium. We have no verified organic price for a comparable cut at wholesale.
 - **Minimal set:** on Alex's page, one of the smallest combinations of things going well that gets a simulated world into the price-competitive zone.
 
 </details>
 
 ## Where to go next
 
-- Try the numbers yourself: [Simplest model](simple.qmd) · [Advanced model](index.qmd)
+- Try the numbers yourself: [Simplified model](simple.qmd) · [Main model](index.qmd)
 - Alex Bates's rebuild, our notes on it and the open questions for him: [notes and comparison](bates-rebuild.qmd) · [questions for Alex](alt/bates-rebuild-v0.9.7.html#questions-for-alex)
 - How cultured chicken is made: [Learn](learn.qmd) · Formulas and sources: [technical reference](docs.qmd) · Known weaknesses: [limits](limits.qmd)

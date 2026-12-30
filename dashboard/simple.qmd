@@ -1,5 +1,5 @@
 ---
-title: "Simplest Model"
+title: "Simplified model"
 format:
   html:
     page-layout: full
@@ -27,7 +27,7 @@ format:
 ::: {.callout-note collapse="true"}
 ## Model version and September 17 update
 
-This page runs the **current model** (engine `2026-12-04.2`; headline cost per kg dry cell mass since October 26, shown beside the cost of a hybrid product since October 29). Since November 7 the model includes a nutrient floor on medium use, recovery losses, failed runs and seed-train capital, which raised the default median from about \$213 to \$276 per kg dry; these additions are provisional and not yet reviewed by engineers ([details](docs.qmd#physical-consistency)). Since November 9 growth-factor dose follows medium use, which raises it to about \$289 ([correction](docs.qmd#gf-dose-linked)). Since November 17 the plant buys the cheaper of the two media where hydrolysates exist. The model now defaults to a moderate link between breakthroughs, and since December 4 it charges perfusion and continuous culture for their cell-retention filters (see the update note below). You can [change that link in the Advanced Model](index.html#breakthrough-links) or [read the evidence](docs.qmd#technology-breakthrough-dependence). New here? Start with the [plain-language guide](guide.qmd). See the [September 2026 review and correction log](review-2026-09.qmd). For comparisons with beliefs recorded at the May 8 workshop, use the [hosted workshop-era model](archive/workshop-2026-05-08/) or its [tagged source](https://github.com/unjournal/cm_pq_modeling/tree/workshop-2026-05-08). The archived model is preserved as it was deployed and includes errors corrected here.
+This page runs the **current model** (engine `2026-12-04.2`; headline cost per kg dry cell mass since October 26, shown beside the cost of a hybrid product since October 29). Since November 7 the model includes a nutrient floor on medium use, recovery losses, failed runs and seed-train capital, which raised the default median from about \$213 to \$276 per kg dry; these additions are provisional and not yet reviewed by engineers ([details](docs.qmd#physical-consistency)). Since November 9 growth-factor dose follows medium use, which raises it to about \$289 ([correction](docs.qmd#gf-dose-linked)). Since November 17 the plant buys the cheaper of the two media where hydrolysates exist. The model now defaults to a moderate link between breakthroughs, and since December 4 it charges perfusion and continuous culture for their cell-retention filters (see the update note below). You can [change that link in the Main model](index.html#breakthrough-links) or [read the evidence](docs.qmd#technology-breakthrough-dependence). New here? Start with the [plain-language guide](guide.qmd). See the [September 2026 review and correction log](review-2026-09.qmd). For comparisons with beliefs recorded at the May 8 workshop, use the [hosted workshop-era model](archive/workshop-2026-05-08/) or its [tagged source](https://github.com/unjournal/cm_pq_modeling/tree/workshop-2026-05-08). The archived model is preserved as it was deployed and includes errors corrected here.
 
 Two supplied research critiques prompted optional median-preserving priors, explicit growth-factor price ranges, and structural comparisons for media use, GF dosage, and maturity dependence. Baseline numerical assumptions are retained. New controls include provenance tooltips and links to the [discussion responses, justification, and remaining questions](review-response-2026-09.qmd). These additions are AI-implemented scenario tests, pending expert review.
 :::
@@ -47,7 +47,7 @@ Two supplied research critiques prompted optional median-preserving priors, expl
 
 ::: {.callout-warning}
 ## Preliminary model — for exploration only
-This model is *largely AI-generated* and has not been fully validated. It is provided to **fix ideas, illustrate the modeling approach, and enable exploration** — not as authoritative cost estimates. For a more detailed exploration with many more parameters, use the [Advanced Model](index.qmd).
+This model is *largely AI-generated* and has not been fully validated. It is provided to **fix ideas, illustrate the modeling approach, and enable exploration** — not as authoritative cost estimates. For a more detailed exploration with many more parameters, use the [Main model](index.qmd).
 :::
 
 ::: {.callout-important collapse="true"}
@@ -56,7 +56,7 @@ This model is *largely AI-generated* and has not been fully validated. It is pro
 
 **Why.** Washing and dewatering change what a "wet kg" contains: a paste at 15% solids carries half the protein of one at 30%. Dry mass does not change with washing, maps to nutrition, and is the natural basis for nutrient stoichiometry.
 
-**Beside every dry-basis cost**, and for the probability thresholds, the page shows the cost per kg of a **hybrid product**: 25% cultivated cells (counted at chicken-meat moisture, 27.5% solids) and 75% plant-based ingredients at \$3/kg. Products will not be made entirely of cells; there is no consensus inclusion rate, so 25% is a convention you can change below. The old wet-basis view is available on the [Advanced Model](index.qmd) under *Structural stress tests → Cost basis*. [Why the basis matters →](docs.qmd#output-basis)
+**Beside every dry-basis cost**, and for the probability thresholds, the page shows the cost per kg of a **hybrid product**: 25% cultivated cells (counted at chicken-meat moisture, 27.5% solids) and 75% plant-based ingredients at \$3/kg. Products will not be made entirely of cells; there is no consensus inclusion rate, so 25% is a convention you can change below. The old wet-basis view is available on the [Main model](index.qmd) under *Structural stress tests → Cost basis*. [Why the basis matters →](docs.qmd#output-basis)
 
 *AI-drafted (Claude, 26 October 2026) from David Reinstein's design decision; not yet reviewed by a person.*
 :::
@@ -64,9 +64,9 @@ This model is *largely AI-generated* and has not been fully validated. It is pro
 ::: {.callout-note collapse="true"}
 ## How to use this page
 
-This Simplest Model focuses on a few key levers on cultured chicken production cost. Each parameter has an inline explanation — no further reading required to understand what you're adjusting.
+This Simplified model focuses on a few key levers on cultured chicken production cost. Each parameter has an inline explanation — no further reading required to understand what you're adjusting.
 
-Once you've explored here, click **→ Advanced Model** at the bottom of the sidebar to carry your settings over to a fuller parameter set.
+Once you've explored here, click **→ Main model** at the bottom of the sidebar to carry your settings over to a fuller parameter set.
 
 **Parameters exposed here:** Projection Year, P(Growth Factor Breakthrough), P(Hydrolysates adopted), Process Mode Mix, Hybrid product inclusion rate
 
@@ -117,7 +117,7 @@ html`<style>
 ```{=html}
 <div style="display: flex; gap: 5px; margin-bottom: 0.75rem; position: sticky; top: var(--quarto-navbar-height, 62px); background: white; padding: 0.5rem 0; border-bottom: 1px solid #eee; z-index: 5; margin-top: -0.5rem;">
   <a href="index.html" style="flex:1; text-align:center; padding:0.4rem 0.3rem; font-size:0.82rem; border:1px solid #3498db; border-radius:6px; background:#f0f8ff; color:#1a5276; font-weight:500; text-decoration:none;">
-    Advanced Model →
+    Main model →
   </a>
   <button onclick="window.location.href=window.location.pathname" title="Reset all to defaults" style="padding:0.4rem 0.5rem; font-size:0.82rem; cursor:pointer; border:1px solid #c0392b; border-radius:6px; background:#fef9f9; color:#922b21; font-weight:500;">
     ↺ Reset
@@ -264,7 +264,7 @@ viewof p_continuous_s = Inputs.range([0, 100], {
 | Plant capacity | 10–40 kTA (lognormal) | Ranges from small-scale (10 kTA) to large (40 kTA) commercial facilities. |
 | CAPEX | Included | Bioreactor and facility capital costs, annualised via CRF. |
 | Fixed overhead | Included. \$1–6 per wet kg (\$5–30 per kg dry) at reference 20 kTA (thousand tonnes of wet biomass a year) scale; scales sub-linearly. | Labour, maintenance, plant overhead. |
-| Forming and texturization | Not included: outside the estimate. Scaffolding, texturization and forming can be added in the Advanced Model. | Output here is unstructured cell mass at the bioreactor gate. Harvest, washing and dewatering belong inside the estimate but are not yet modeled explicitly. |
+| Forming and texturization | Not included: outside the estimate. Scaffolding, texturization and forming can be added in the Main model. | Output here is unstructured cell mass at the bioreactor gate. Harvest, washing and dewatering belong inside the estimate but are not yet modeled explicitly. |
 | GF cost progress | 50% | Midpoint toward industry price targets |
 | Filler cost | $3/kg | Plant protein / mycoprotein estimate |
 
@@ -281,7 +281,7 @@ viewof expert_priors = modelControls.expertPriorControl(new URLSearchParams(urlP
 
 ```{ojs}
 //| echo: false
-// "→ Advanced Model" carry-over link
+// "→ Main model" carry-over link
 {
   const tot = Math.max(p_fedbatch_s + p_perfusion_s + p_continuous_s, 1);
   const p = new URLSearchParams({
@@ -296,9 +296,9 @@ viewof expert_priors = modelControls.expertPriorControl(new URLSearchParams(urlP
   for (const [key, value] of Object.entries(expert_priors)) if (value != null) p.set(`ep_${key}`, value);
   return html`<div style="margin-top:1rem; padding-top:0.8rem; border-top:2px solid #eee;">
     <a href="index.html?${p.toString()}" style="display:block; text-align:center; padding:0.7rem; background:#2980b9; color:white; border-radius:6px; text-decoration:none; font-weight:600; font-size:0.95rem;">
-      → Advanced Model (adapt these settings)
+      → Main model (adapt these settings)
     </a>
-    <div style="font-size:0.78em; color:#888; margin-top:0.4rem; text-align:center;">These parameters will be pre-set in the Advanced Model, where many more parameters become adjustable</div>
+    <div style="font-size:0.78em; color:#888; margin-top:0.4rem; text-align:center;">These parameters will be pre-set in the Main model, where many more parameters become adjustable</div>
   </div>`;
 }
 ```
@@ -359,7 +359,7 @@ scenarioNotes = html`<div role="status">${results_s.warnings.map(w => html`<p><s
 ```{ojs}
 //| echo: false
 // Headline cost is per kg dry cell mass; thresholds use the hybrid product
-// (cells at meat moisture plus plant filler), as on the Advanced page.
+// (cells at meat moisture plus plant filler), as on the main model page.
 stats_s = {
   const uc = results_s.unit_cost;
   const tc = results_s.threshold_cost;
@@ -402,7 +402,7 @@ headlineResults = import(new URL("./headline-results.mjs", window.location.href)
 
 ```{ojs}
 //| echo: false
-// Headline (decided 2 December 2026), as on the Advanced page: the chance of falling below
+// Headline (decided 2 December 2026), as on the main model page: the chance of falling below
 // several cost levels and the lower end of the distribution first, the median alongside.
 {
   const basis = results_s.basis;
@@ -432,8 +432,8 @@ ${costs(p.cost, p.threshold_cost)}
 <tbody>${s.byRate.map(r => html`<tr style="${r.current ? "font-weight: 600;" : ""}"><td style="padding: 0.2rem 0.8rem 0.2rem 0;">${Math.round(r.rate * 100)}% cells${r.current ? " (current setting)" : ""}</td>${r.probs.map(d => html`<td style="text-align: right; padding: 0.2rem 0.6rem;">${pc(d.prob)}</td>`)}</tr>`)}</tbody>
 </table>`;
   return html`<div style="margin-bottom: 1.5rem;">
-<p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. What matters most is the lower end of that range: how likely the cost is to fall below levels where cultivated meat could compete. The median is shown too.</p>
-<div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per kg of hybrid product falls below:</div>
+<p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. The lower end of that range matters most. How often does the cost fall low enough for cultured meat to compete? The median is shown too.</p>
+<div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per kg of hybrid product with ${Math.round(basis.cell_inclusion_rate * 100)}% cultured cells falls below:</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${s.probs.slice(0, -1).map(probCard)}</div>
 <p style="font-size: 0.9em; margin: 0 0 1rem;" title="${note}">Below the US wholesale price of boneless chicken (about $${c.central.toFixed(2)}/kg): <strong>${chicken.prob === 0 ? `none of the ${s.n.toLocaleString()} simulated worlds` : pc(chicken.prob)}</strong> (${pc(pLow)} to ${pc(pHigh)} across the middle 80% of monthly prices, $${c.low.toFixed(1)}–$${c.high.toFixed(1)}/kg). These are ingredient costs at the factory gate; none of the levels is a price-parity line, and retail chicken (about $${c.retail.toFixed(2)}/kg) is not a like-for-like comparison. <a href="docs.html#chicken-comparison">Why wholesale</a></p>
 <div style="font-weight: 600; margin-bottom: 0.2rem;">The answer depends on how much of the product is cells</div>
@@ -533,16 +533,16 @@ The model draws **30,000 random samples** for each uncertain parameter (cell den
 - **Growth factor cost** depends on quantity (g/kg) and price ($/g), with a binary regime switch based on P(GF breakthrough). Since November 9, 2026 the quantity follows medium use: litres of medium per kg × a fixed growth-factor concentration (0.102 mg/L), reduced to 40% of that in the breakthrough regime.
 - **CAPEX** is annualised via the Capital Recovery Factor: CRF = r(1+r)^n / ((1+r)^n − 1).
 
-[Full formula documentation → Model formulas & metrics](docs.html) (the formulas are the same as the Advanced Model — only the background parameters listed in the sidebar are held constant here.)
+[Full formula documentation → Model formulas & metrics](docs.html) (the formulas are the same as the Main model — only the background parameters listed in the sidebar are held constant here.)
 
 </details>
 
 ```{ojs}
 //| echo: false
 html`<div style="margin-top:1.5rem; padding:0.8rem; background:#f0f8ff; border:1px solid #3498db; border-radius:6px; font-size:0.88em;">
-<strong>Want more control?</strong> The <a href="index.html">Advanced Model</a> exposes many more parameters: financing (<abbr title="Weighted Average Cost of Capital: the expected return investors require, blending equity and debt financing costs. Higher WACC = more expensive capital = higher CAPEX per kg.">WACC</abbr>, asset life), plant capacity, cell density, media-use multiplier, CDMO mode, bundled media pricing, and more.
+<strong>Want more control?</strong> The <a href="index.html">Main model</a> exposes many more parameters: financing (<abbr title="Weighted Average Cost of Capital: the expected return investors require, blending equity and debt financing costs. Higher WACC = more expensive capital = higher CAPEX per kg.">WACC</abbr>, asset life), plant capacity, cell density, media-use multiplier, CDMO mode, bundled media pricing, and more.
 <div style="margin-top:0.5rem;">
-<a href="${(() => { const tot=Math.max(p_fedbatch_s+p_perfusion_s+p_continuous_s,1); const p=new URLSearchParams({target_year:target_year_s,p_hydro:(p_hydro_s/100).toFixed(2),p_recfactors:(p_recfactors_s/100).toFixed(2),p_fedbatch:(p_fedbatch_s/tot).toFixed(2),p_perfusion:(p_perfusion_s/tot).toFixed(2),p_continuous:(p_continuous_s/tot).toFixed(2),blending_share:(blending_share_s/100).toFixed(2)}); for (const [key,value] of Object.entries(expert_priors)) if (value != null) p.set(`ep_${key}`,value); return 'index.html?'+p.toString(); })()}" style="font-weight:600;">→ Advanced Model (adapt these settings)</a>
+<a href="${(() => { const tot=Math.max(p_fedbatch_s+p_perfusion_s+p_continuous_s,1); const p=new URLSearchParams({target_year:target_year_s,p_hydro:(p_hydro_s/100).toFixed(2),p_recfactors:(p_recfactors_s/100).toFixed(2),p_fedbatch:(p_fedbatch_s/tot).toFixed(2),p_perfusion:(p_perfusion_s/tot).toFixed(2),p_continuous:(p_continuous_s/tot).toFixed(2),blending_share:(blending_share_s/100).toFixed(2)}); for (const [key,value] of Object.entries(expert_priors)) if (value != null) p.set(`ep_${key}`,value); return 'index.html?'+p.toString(); })()}" style="font-weight:600;">→ Main model (adapt these settings)</a>
 </div>
 </div>`
 ```

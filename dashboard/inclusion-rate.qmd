@@ -143,7 +143,7 @@ In an unpublished December 2026 project pilot, three tasters each ranked two set
 
 | Source | Share of cells assumed | Why |
 |---|---|---|
-| This model (since 29 October 2026) | 25% | A convention; the previous default of the Advanced page's blend control |
+| This model (since 29 October 2026) | 25% | A convention; the previous default of the main model page's blend control |
 | [Pasitka and colleagues, 2024 (*Nature Food*)](https://doi.org/10.1038/s43016-024-01022-w), funded in part by Believer Meats | About 50% | The widely quoted figure of about \$6 per pound is the cost of a hybrid product about half cells; the supplement's product costs are below its cell-mass costs (see the [comparison of published studies](compare.qmd)) |
 | [Ark Biotech, *Cultivated meat's path to price parity*, July 2023](https://uploads-ssl.webflow.com/628c84a07fc3884718667dbf/64acb656a98483e9a5921b83_Ark%20TEA%20v20230710.pdf) | 30%, 50% or 65% cells in its "blended" scenarios | Blending is one of several routes to a \$2 per pound cost of goods |
 | [Denis O'Sullivan's spreadsheet, November 2026](osullivan-tea.qmd) | 50% | The product is a half-cell nugget |
@@ -295,6 +295,6 @@ Each question is about products sold in 2036. "Share of cells" means the weight 
 ## Where to go next
 
 - [The model in plain terms](guide.qmd): the five numbers behind the cost, and the price lines at 25% and 10% cells.
-- [Advanced model](index.qmd): change the inclusion rate and filler price under *Hybrid product*.
+- [Main model](index.qmd): change the inclusion rate and filler price under *Hybrid product*.
 - [Model formulas](docs.qmd#output-basis): how the hybrid product is defined.
 - [Limits and critique](limits.qmd): what the model leaves out.

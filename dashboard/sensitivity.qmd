@@ -9,7 +9,7 @@ format:
     include-in-header:
       text: |
         <script>
-        // Same convention as the Advanced page: read ?key=val into a global and
+        // Same convention as the main model page: read ?key=val into a global and
         // strip the query so Hypothes.is anchors to the bare URL.
         (function () {
           try {
@@ -35,7 +35,7 @@ format:
 </div>
 ```
 
-The Advanced Model page ends with a tornado chart: one bar per input, showing how much the mean cost differs between draws where that input is in its top 10% and draws where it is in its bottom 10%. It is easy to read and, as a first pass, useful. It is also easy to over-read. Several of the inputs move together by construction, the 10% cut is arbitrary, the mean is pulled around by the right tail, and the question the chart answers ("what do costs look like in the worlds where this input is high?") is not the question people usually have in mind ("what happens to costs if this input changes?"). Neither is the question that matters for research prioritization ("would learning this change what we would do?").
+The Main model page ends with a tornado chart: one bar per input, showing how much the mean cost differs between draws where that input is in its top 10% and draws where it is in its bottom 10%. It is easy to read and, as a first pass, useful. It is also easy to over-read. Several of the inputs move together by construction, the 10% cut is arbitrary, the mean is pulled around by the right tail, and the question the chart answers ("what do costs look like in the worlds where this input is high?") is not the question people usually have in mind ("what happens to costs if this input changes?"). Neither is the question that matters for research prioritization ("would learning this change what we would do?").
 
 This page works through those problems with live numbers and then runs the alternatives on the same scenario. Everything below is computed from the same 30,000-draw simulation the main page uses, except the Shapley table, which is precomputed offline for the default scenario, and the intervention and structure checks (Sections 3.4 and 4.1), which re-run the engine with one setting changed. The methods and text were drafted with AI assistance and have not been independently reviewed; the code is in [`sensitivity-methods.mjs`](sensitivity-methods.mjs) with tests, and we welcome corrections via Hypothes.is annotations.
 
@@ -66,16 +66,16 @@ pct = v => (100 * v).toFixed(0) + "%"
 ```{ojs}
 //| echo: false
 {
-  // Keep a shared scenario in the address bar after load, as the Advanced page does.
+  // Keep a shared scenario in the address bar after load, as the main model page does.
   if (isCustom) setTimeout(() => {
     try { history.replaceState(null, "", location.pathname + "?" + new URLSearchParams(urlState).toString() + location.hash); } catch (e) {}
   }, 300);
   const cap = v => (100 * tc.filter(c => c < v).length / tc.length).toFixed(0);
   return html`<div style="border:1px solid #bcc8cc; border-left:4px solid #1a5276; padding:0.6rem 0.9rem; margin:0.5rem 0 1rem; font-size:0.95em;">
-    <strong>Scenario analyzed:</strong> ${isCustom ? "custom settings carried over from the Advanced page link" : "the Advanced page defaults (maturity 0.5 mapped to 2036, seed 42)"}.
+    <strong>Scenario analyzed:</strong> ${isCustom ? "custom settings carried over from the main model page link" : "the main model page defaults (maturity 0.5 mapped to 2036, seed 42)"}.
     Unit cost ${costUnit}: p10 / p50 / p90 = ${usd(quantile(uc, 0.1))} / ${usd(quantile(uc, 0.5))} / ${usd(quantile(uc, 0.9))}; mean ${usd(mean(uc))}; standard deviation ${usd(Math.sqrt(sm.variance(uc)))}; P(cost &lt; $25/kg ${thresholdUnit}) = ${cap(25)}%.
     ${dryBasis ? html`<br><em>Costs are per kg dry cell mass (since October 26, 2026). Thresholds such as $10 or $25/kg apply to a kg of hybrid product: ${(results.basis.cell_inclusion_rate * 100).toFixed(0)}% cultivated cells at ${(results.basis.target_solids_fraction * 100).toFixed(1)}% solids plus plant-based ingredients at $${results.basis.filler_cost}/kg (since October 29, 2026).</em>` : ""}
-    ${inputs.length} inputs are active in the chart. To analyze a different scenario, set it up on the <a href="index.html">Advanced page</a> and use the “Analyze this scenario” link under its tornado chart.
+    ${inputs.length} inputs are active in the chart. To analyze a different scenario, set it up on the <a href="index.html">main model page</a> and use the “Analyze this scenario” link under its tornado chart.
     ${results.warnings.length ? html`<div style="margin-top:0.4rem;"><strong>Scenario notes:</strong> ${results.warnings.join(" ")}</div>` : ""}
   </div>`;
 }
@@ -364,7 +364,7 @@ Reproduce with `node scripts/sensitivity-shapley.mjs`, which writes [`sensitivit
 ### 3.6 What is still not done {#not-done}
 
 - **Sobol indices on independent primitive inputs.** The engine draws about twenty-five independent primitives (the mode-selection uniform, the Beta noise on each adoption probability, the within-regime lognormals, the reactor, plant-factor and fixed-cost draws, and so on). A classical Sobol decomposition on those would be exact and cheap with the pick-freeze scheme, but the engine would need to accept the primitives as inputs, and most primitives are not quantities anyone would set out to research ("the uniform draw that picks the process mode" is not a research target). Attributing to the displayed, aggregated inputs is more meaningful and less clean; that trade-off is inherent, not an implementation gap.
-- **Multi-factor dependence.** All of the above takes the single latent maturity factor as given. The [structural comparison](index.qmd#structural-comparison) on the main page shows what independent maturity channels do to the headline numbers; rerunning this page's statistics under that setting is one click away via the Advanced page link.
+- **Multi-factor dependence.** All of the above takes the single latent maturity factor as given. The [structural comparison](index.qmd#structural-comparison) on the main page shows what independent maturity channels do to the headline numbers; rerunning this page's statistics under that setting is one click away via the main model page link.
 - **Value of information.** The decision-relevant version of this analysis (expected value of perfect or sample information for a specified choice) needs a decision and a loss function. We have neither on the site yet.
 
 ## 4. What the cheap draws look like {#cheap-draws}
@@ -422,7 +422,7 @@ In the November 17 scenario only 0.15% of draws (45 of 30,000) come in under \$5
 
 The model's default derives fresh medium per kilogram of cells from density: litres per kg = 1000 / density × media-use multiplier. So any draw with high density automatically uses little medium (since November 7, 2026, no less than the nutrient floor allows), and since medium is the largest cost component, high density lowers cost twice, once through reactor size and once through medium. Two independent reviews dispute the medium half of that. The [September scientific review](review-2026-09.qmd#make-a-small-physical-core-before-eliciting-more-priors) and an outside audit (Report 5 in the [review response](review-response-2026-09.qmd#structures)) both argue that medium per kg is set by how much of each nutrient the cells consume per kg of growth (nutrient yield), which is roughly the same whatever density the culture reaches; concentrating a culture does not undo the medium it has already used. Under that view, density mainly sets reactor size.
 
-The Advanced page has an alternative rule that draws fresh medium per kg directly (default range 40–300 litres per kg dry cell mass, 5th–95th percentile, i.e. 8–60 per wet kg at 20% solids; an illustrative stress range rather than a sourced estimate) and leaves density to set reactor volume and capital cost only. A second alternative (October 2026) derives medium per kg from **nutrient yield**, the grams of dry cell mass the nutrients in a litre of medium support: litres per kg dry = 1000 / yield (default yield range 3–30 g dry cells per litre, 5th–95th percentile, 3–25 before November 7, 2026; about 33–330 litres per kg dry). Since November 7 the default density rule also uses this yield as a floor (`nutrient_floor`), so row (a) is the density rule with the floor. Density then affects only reactor size. The table runs the current scenario under each rule with the same seed, so every other input is identical draw for draw. Row (c) also adds forming, \$0.5–2.5 per kg of hybrid product since November 7, 2026 (an unsourced \$2–15 per kg of cells before), which is outside the cell-mass estimate and which the default leaves out; it changes the hybrid-product thresholds but not the cost per kg dry.
+The main model page has an alternative rule that draws fresh medium per kg directly (default range 40–300 litres per kg dry cell mass, 5th–95th percentile, i.e. 8–60 per wet kg at 20% solids; an illustrative stress range rather than a sourced estimate) and leaves density to set reactor volume and capital cost only. A second alternative (October 2026) derives medium per kg from **nutrient yield**, the grams of dry cell mass the nutrients in a litre of medium support: litres per kg dry = 1000 / yield (default yield range 3–30 g dry cells per litre, 5th–95th percentile, 3–25 before November 7, 2026; about 33–330 litres per kg dry). Since November 7 the default density rule also uses this yield as a floor (`nutrient_floor`), so row (a) is the density rule with the floor. Density then affects only reactor size. The table runs the current scenario under each rule with the same seed, so every other input is identical draw for draw. Row (c) also adds forming, \$0.5–2.5 per kg of hybrid product since November 7, 2026 (an unsourced \$2–15 per kg of cells before), which is outside the cell-mass estimate and which the default leaves out; it changes the hybrid-product thresholds but not the cost per kg dry.
 
 ```{ojs}
 //| echo: false

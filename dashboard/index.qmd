@@ -1,6 +1,6 @@
 ---
-title: "Cultured Chicken Production Cost Model"
-subtitle: "Interactive Monte Carlo TEA for Cost Projections"
+title: "Main model"
+subtitle: "Cultured chicken production costs"
 format:
   html:
     page-layout: full
@@ -35,7 +35,7 @@ format:
 ```{=html}
 <div style="margin:6px 0 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
   <a id="go-to-model-parameters" href="#model-parameters" style="display:inline-block; padding:6px 14px; background:#2d4a2d; color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600;">↓ Go to parameters</a>
-  <a href="simple.html" style="display:inline-block; padding:6px 14px; background:#f0f8ff; color:#1a5276; border:1px solid #3498db; border-radius:6px; text-decoration:none; font-size:13px;" title="New to this model? Start with the Simplest Model: a shorter version focusing on key levers, with line-of-sight explanations. You can carry your settings over to this Advanced Model.">Simplest Model →</a>
+  <a href="simple.html" style="display:inline-block; padding:6px 14px; background:#f0f8ff; color:#1a5276; border:1px solid #3498db; border-radius:6px; text-decoration:none; font-size:13px;" title="New to this model? Start with the Simplified model: a shorter version focusing on key levers, with line-of-sight explanations. You can carry your settings over to this Main model.">Simplified model →</a>
 </div>
 <!-- The page notes used to be seven stacked folding boxes (David, 29 Oct 2026: too much vertical space).
      Now one row of toggles; each opens its panel below, one at a time. -->
@@ -747,7 +747,7 @@ viewof simpleMode = Inputs.toggle({label: "Simplified view (recommended)", value
 //| echo: false
 html`<div id="simplified-note" style="display: ${simpleMode ? 'block' : 'none'}; background: #f0f4e8; border-left: 4px solid #5a7a5a; padding: 0.7rem 0.9rem; margin-bottom: 1rem; font-size: 0.82em; line-height: 1.5; border-radius: 0 4px 4px 0;">
 <strong>Simplified view:</strong> Less pivotal parameters (plant capacity, uptime, financing costs, media-use multiplier) are set to reasonable defaults.
-These inputs are fixed for a shorter interface, not because their importance is guaranteed to be small. Inspect the background assumptions and use Advanced to vary them. The association chart ranks conditional-mean differences under the selected scenario; it does not measure shares of variance.
+These inputs are fixed for a shorter interface, not because their importance is guaranteed to be small. Inspect the background assumptions and use the main model to vary them. The association chart ranks conditional-mean differences under the selected scenario; it does not measure shares of variance.
 <em>Switch off to adjust all parameters.</em>
 </div>`
 ```
@@ -1736,7 +1736,7 @@ headlineResults = import(new URL("./headline-results.mjs", window.location.href)
   const levels = [...basisLabels.thresholds, c.central];
   const s = headlineResults.headlineSummary(results, levels);
   const pc = headlineResults.formatPercentage;
-  const what = basisLabels.dry ? "kg of hybrid product" : "wet kg";
+  const what = basisLabels.dry ? `kg of hybrid product with ${Math.round(results.basis.cell_inclusion_rate * 100)}% cultured cells` : "wet kg";
   const ord = q => q === 0.5 ? "Median" : `${Math.round(q * 100)}th percentile`;
   const meatTag = () => html`<span title="${basisLabels.hybridNote}" style="cursor: help; text-decoration: underline dotted;">${basisLabels.hybrid} &#9432;</span>`;
   const costs = (cost, tcost) => basisLabels.dry
@@ -1760,12 +1760,12 @@ ${costs(p.cost, p.threshold_cost)}
 <tbody>${s.byRate.map(r => html`<tr style="${r.current ? "font-weight: 600;" : ""}"><td style="padding: 0.2rem 0.8rem 0.2rem 0;">${Math.round(r.rate * 100)}% cells${r.current ? " (current setting)" : ""}</td>${r.probs.map(d => html`<td style="text-align: right; padding: 0.2rem 0.6rem;">${pc(d.prob)}</td>`)}</tr>`)}</tbody>
 </table>` : "";
   return html`<div style="margin-bottom: 1.5rem;">
-<p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. What matters most is the lower end of that range: how likely the cost is to fall below levels where cultivated meat could compete. The median is shown too.</p>
+<p style="margin: 0 0 0.6rem;">The model gives a range of costs, one for each of ${s.n.toLocaleString()} simulated worlds. The lower end of that range matters most. How often does the cost fall low enough for cultured meat to compete? The median is shown too.</p>
 <div style="font-weight: 600; margin-bottom: 0.4rem;">Chance the cost per ${what} falls below:</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.6rem; margin-bottom: 0.5rem;">${cards.map(probCard)}</div>
 <p style="font-size: 0.9em; margin: 0 0 1rem;" title="${basisLabels.chickenNote.replace(/"/g, '&quot;')}">Below the US wholesale price of boneless chicken (about $${c.central.toFixed(2)}/kg): <strong>${chicken.prob === 0 ? `none of the ${s.n.toLocaleString()} simulated worlds` : pc(chicken.prob)}</strong>. These are ingredient costs at the factory gate; none of the levels is a price-parity line.</p>
 ${basisLabels.dry ? html`<div style="font-weight: 600; margin-bottom: 0.2rem;">The answer depends on how much of the product is cells</div>
-<p style="font-size: 0.88em; margin: 0; color: #444;">The ${Math.round(results.basis.cell_inclusion_rate * 100)}% share used above is a convention, not a finding (<a href="inclusion-rate.html">what products contain and what taste tests show</a>). The same simulated worlds, with other shares:</p>
+<p style="font-size: 0.88em; margin: 0; color: #444;">You can change the share under <a href="#hybrid-product">Hybrid product</a>. The 25% default is a convention (<a href="inclusion-rate.html">what products contain and what taste tests show</a>). The same simulated worlds, with other shares:</p>
 ${rateTable}` : ""}
 <div style="font-weight: 600; margin: 1rem 0 0.4rem;">Cost at points in the range</div>
 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem;">${s.percentiles.map(pctCard)}</div>

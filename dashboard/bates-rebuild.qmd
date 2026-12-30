@@ -14,7 +14,7 @@ format:
 ::: {.callout-tip appearance="simple"}
 **New to this, or finding it a lot to take in?** Start with the short [plain-language guide](guide.qmd): the cost in five numbers, how to read the price lines, and how far to trust the model.
 
-**Pages in this set.** Main model: [Simplest](simple.qmd) · [Advanced](index.qmd) &nbsp;|&nbsp; Alex's rebuild: [as shared](alt/bates-rebuild-v0.9.7-as-shared.html) (typeface only) · [first-pass edits](alt/bates-rebuild-v0.9.7.html) (our host notes, explanations and minor wording, label and display changes; his model unchanged) &nbsp;|&nbsp; [Literature review](https://docs.google.com/document/d/1yjP2WTf3bWa_OjaTolOXJXydQDxH4ZsbcXMPOdrz2mo/edit) (Google Doc, open for comments) &nbsp;|&nbsp; This page: notes and comparison
+**Pages in this set.** Cost model views: [Simplified model](simple.qmd) · [Main model](index.qmd) &nbsp;|&nbsp; Alex's rebuild: [as shared](alt/bates-rebuild-v0.9.7-as-shared.html) (typeface only) · [first-pass edits](alt/bates-rebuild-v0.9.7.html) (our host notes, explanations and minor wording, label and display changes; his model unchanged) &nbsp;|&nbsp; [Literature review](https://docs.google.com/document/d/1yjP2WTf3bWa_OjaTolOXJXydQDxH4ZsbcXMPOdrz2mo/edit) (Google Doc, open for comments) &nbsp;|&nbsp; This page: notes and comparison
 :::
 
 ```{ojs}
@@ -171,7 +171,7 @@ Replace the single nudge with a few named drivers, each affecting the inputs it 
 
 Technically, a Gaussian copula: each input keeps exactly the distribution entered, and its draw is correlated with one or two drivers through a loading between 0 (independent) and 1. A yes/no technology becomes a threshold on a correlated normal draw, so its probability stays as entered. Because the averages don't move, there is no double counting; only the co-occurrence changes.
 
-The main model uses a common, moderate link for the three yes-or-no technologies by default. Change it under [Technology Adoption in the Advanced Model](index.html#breakthrough-links). Process feasibility is separate. The [guide](guide.qmd#breakthrough-links) compares the effect on the share of low-cost worlds.
+The main model uses a common, moderate link for the three yes-or-no technologies by default. Change it under [Technology Adoption in the Main model](index.html#breakthrough-links). Process feasibility is separate. The [guide](guide.qmd#breakthrough-links) compares the effect on the share of low-cost worlds.
 
 Direction of the effect: favourable inputs that tend to arrive together fatten the joint tail, so price-competitive worlds would probably become more common than under independence, by an amount that depends on the loadings. Those loadings should be elicited, or shown as scenarios (say 0, 0.3 and 0.6). Gene editing may also carry its own regulatory and consumer-acceptance risk, which could be a separate yes/no input. Alex's literature review reaches a similar view: the cell line is the main common cause, and the correlations should be elicited as conditional probabilities.
 
