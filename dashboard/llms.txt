@@ -6,8 +6,8 @@ By The Unjournal (https://unjournal.org), a nonprofit that commissions public ex
 
 ## Pages
 
-- [Cultured Chicken Production Cost Model (advanced)](https://unjournal.github.io/cm_pq_modeling/): the full Monte Carlo model with adjustable inputs and a sensitivity (tornado) chart
-- [Simplest Model](https://unjournal.github.io/cm_pq_modeling/simple.html): a reduced version of the model with fewer inputs
+- [Main model](https://unjournal.github.io/cm_pq_modeling/): the full Monte Carlo model with adjustable inputs and a sensitivity (tornado) chart
+- [Simplified model](https://unjournal.github.io/cm_pq_modeling/simple.html): a reduced version of the model with fewer inputs
 - [How Cultured Chicken is Made](https://unjournal.github.io/cm_pq_modeling/learn.html): background on the production process the model represents
 - [TEA Comparison](https://unjournal.github.io/cm_pq_modeling/compare.html): what published techno-economic analyses estimate, compared with the model
 - [Cost to Demand](https://unjournal.github.io/cm_pq_modeling/demand.html): bridging production costs to an adoption model

@@ -33,10 +33,12 @@ format:
 ---
 
 ```{=html}
-<div style="margin:6px 0 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-  <a id="go-to-model-parameters" href="#model-parameters" style="display:inline-block; padding:6px 14px; background:#2d4a2d; color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600;">↓ Go to parameters</a>
-  <a href="simple.html" style="display:inline-block; padding:6px 14px; background:#f0f8ff; color:#1a5276; border:1px solid #3498db; border-radius:6px; text-decoration:none; font-size:13px;" title="New to this model? Start with the Simplified model: a shorter version focusing on key levers, with line-of-sight explanations. You can carry your settings over to this Main model.">Simplified model →</a>
-</div>
+<nav class="model-shortcuts" aria-label="Model shortcuts">
+  <a href="#results-summary">Results</a>
+  <a href="#cost-distribution">Cost chart</a>
+  <a id="go-to-model-parameters" href="#model-parameters" onclick="if (document.querySelector('.panel-sidebar.params-hidden')) toggleParams()">Parameters</a>
+  <a href="simple.html">Simplified model</a>
+</nav>
 <!-- The page notes used to be seven stacked folding boxes (David, 29 Oct 2026: too much vertical space).
      Now one row of toggles; each opens its panel below, one at a time. -->
 <div class="info-strip">
@@ -753,15 +755,17 @@ urlBool = function(key, def) {
 
 ```{ojs}
 //| echo: false
-viewof simpleMode = Inputs.toggle({label: "Simplified view (recommended)", value: urlBool("simpleMode", true)})
+viewof simpleMode = Inputs.toggle({label: "Show fewer controls", value: urlBool("simpleMode", true)})
 ```
 
 ```{ojs}
 //| echo: false
 html`<div id="simplified-note" style="display: ${simpleMode ? 'block' : 'none'}; background: #f0f4e8; border-left: 4px solid #5a7a5a; padding: 0.7rem 0.9rem; margin-bottom: 1rem; font-size: 0.82em; line-height: 1.5; border-radius: 0 4px 4px 0;">
-<strong>Simplified view:</strong> Less pivotal parameters (plant capacity, uptime, financing costs, media-use multiplier) are set to reasonable defaults.
-These inputs are fixed for a shorter interface, not because their importance is guaranteed to be small. Inspect the background assumptions and use the main model to vary them. The association chart ranks conditional-mean differences under the selected scenario; it does not measure shares of variance.
-<em>Switch off to adjust all parameters.</em>
+Uncheck to adjust plant size, uptime, financing and other settings.
+<details><summary>Which assumptions stay fixed?</summary>
+<p>With fewer controls, the model uses default values for these inputs, the medium-use multiplier and several other settings. They can still matter for costs. Switching back to fewer controls reapplies those defaults.</p>
+<p>The sensitivity chart compares average costs across groups of simulations. Its bars show associations, not shares of variance.</p>
+</details>
 </div>`
 ```
 
@@ -1965,119 +1969,33 @@ Plot = import("https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm")
 
 ```{ojs}
 //| echo: false
-{
-  const uc = results.unit_cost;
-  const clipVal = quantile(uc, 0.98);
-  const clipped = uc.filter(x => x <= clipVal);
-  const p20 = quantile(uc, 0.20);
-  const p80 = quantile(uc, 0.80);
-
-  // Helper: build the distribution chart at a given pixel width/height
-  function makeDistChart(w, h, fontSize) {
-    const yLabel1 = Math.round(h * 6.0);
-    const yLabel2 = Math.round(h * 7.5);
-    return Plot.plot({
-      width: w,
-      height: h,
-      marginLeft: 60,
-      marginBottom: 50,
-      marginTop: basisLabels.marginTop,
-      x: { label: `Cell Biomass Manufacturing Cost (${basisLabels.cost})`, domain: [0, clipVal * 1.05] },
-      y: { label: "Frequency", grid: true },
-      style: { fontSize: fontSize || 13 },
-      marks: [
-        ...basisLabels.meatAxes(clipVal * 1.05),
-        Plot.rectY(clipped, Plot.binX({y: "count"}, {x: d => d, fill: "steelblue", fillOpacity: 0.7})),
-        // p5 / p50 / p95 coloured lines
-        Plot.ruleX([stats.p5],  {stroke: "green", strokeWidth: 2, strokeDasharray: "5,5"}),
-        Plot.ruleX([stats.p50], {stroke: "blue",  strokeWidth: 3}),
-        Plot.ruleX([stats.p95], {stroke: "red",   strokeWidth: 2, strokeDasharray: "5,5"}),
-        // p20 / p80 grey dashed
-        Plot.ruleX([p20], {stroke: "#888", strokeWidth: 1.5, strokeDasharray: "4,4", strokeOpacity: 0.85}),
-        Plot.ruleX([p80], {stroke: "#888", strokeWidth: 1.5, strokeDasharray: "4,4", strokeOpacity: 0.85}),
-        // Reference cost thresholds ($10 and $25, hybrid product on the dry basis)
-        Plot.ruleX([basisLabels.toCostAxis(10)], {stroke: "darkgreen", strokeWidth: 2, strokeDasharray: "2,2", strokeOpacity: 0.6}),
-        Plot.ruleX([basisLabels.toCostAxis(25)], {stroke: "orange",    strokeWidth: 2, strokeDasharray: "2,2", strokeOpacity: 0.6}),
-        // US wholesale boneless chicken; omitted if the filler alone costs more (off the axis)
-        ...(basisLabels.chickenAxis > 0 ? [
-          Plot.ruleX([basisLabels.chickenAxis], {stroke: "#8e44ad", strokeWidth: 2, strokeDasharray: "6,3", strokeOpacity: 0.85}),
-          Plot.text([{x: basisLabels.chickenAxis, y: Math.round(h * 3.0), text: `wholesale chicken $${basisLabels.chicken.central.toFixed(2)}`}],
-            {x: "x", y: "y", text: "text", textAnchor: "start", dx: 4, fontSize: (fontSize || 12) - 2, fill: "#8e44ad"})
-        ] : []),
-        // Labels
-        Plot.text([
-          {x: stats.p5  + 1.5, y: yLabel1, text: `p5: $${stats.p5.toFixed(1)}`},
-          {x: stats.p50 + 1.5, y: yLabel2, text: `p50: $${stats.p50.toFixed(1)}`},
-          {x: stats.p95 + 1.5, y: yLabel1, text: `p95: $${stats.p95.toFixed(1)}`},
-          {x: p20 + 1.5, y: Math.round(h * 4.5), text: `p20: $${p20.toFixed(1)}`, fill: "#666"},
-          {x: p80 + 1.5, y: Math.round(h * 4.5), text: `p80: $${p80.toFixed(1)}`, fill: "#666"}
-        ], {x: "x", y: "y", text: "text", fontSize: (fontSize || 12) - 1, fill: d => d.fill || "black"})
-      ],
-      title: `Projected ${target_year} Cultured Chicken Production Cost Distribution`
-    });
-  }
-
-  const wrapper = document.createElement("div");
-  wrapper.style.cssText = "position:relative; display:inline-block; width:100%;";
-
-  // Fullscreen expand button
-  const fsBtn = document.createElement("button");
-  fsBtn.textContent = "⛶";
-  fsBtn.title = "Expand to full screen (press Escape to close)";
-  fsBtn.style.cssText = "position:absolute; top:6px; right:6px; z-index:10; padding:3px 7px; font-size:15px; cursor:pointer; border:1px solid #ccc; border-radius:4px; background:rgba(255,255,255,0.9); line-height:1;";
-
-  // Fullscreen overlay
-  const overlay = document.createElement("div");
-  overlay.id = "dist-chart-overlay";
-  overlay.style.cssText = "display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:white; z-index:9500; padding:2rem; box-sizing:border-box; overflow:auto;";
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "✕ Close";
-  closeBtn.style.cssText = "position:fixed; top:16px; right:20px; padding:6px 14px; font-size:14px; cursor:pointer; border:1px solid #ccc; border-radius:6px; background:#f8f9fa; z-index:9501;";
-  closeBtn.onclick = () => { overlay.style.display = "none"; };
-  overlay.appendChild(closeBtn);
-
-  // Keyboard close
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && overlay.style.display !== "none") overlay.style.display = "none";
-  });
-
-  fsBtn.onclick = () => {
-    overlay.style.display = "block";
-    // Build large chart at near-full viewport size
-    const w = Math.min(window.innerWidth - 80, 1600);
-    const h = Math.min(window.innerHeight - 120, 900);
-    // Clear old chart
-    while (overlay.children.length > 2) overlay.removeChild(overlay.lastChild);
-    overlay.appendChild(makeDistChart(w, h, 14));
-  };
-
-  document.body.appendChild(overlay);
-  wrapper.appendChild(makeDistChart(800, 400, 12));
-  const tailNote = document.createElement("p");
-  tailNote.style.cssText = "font-size:0.85em;color:#666;";
-  tailNote.textContent = "Histogram shows the lowest 98% of draws. Summary statistics and threshold probabilities use every draw.";
-  wrapper.appendChild(tailNote);
-  wrapper.appendChild(fsBtn);
-  return wrapper;
-}
+distModule = import(new URL("./distribution.mjs", window.location.href).href)
+distView = ({fraction: 0.98})
+distModule.distributionChart(Plot, results, basisLabels, target_year, distView, invalidation)
 ```
 
 <details>
 <summary>How to read this chart</summary>
 
-**The histogram** shows the distribution of simulated production costs.
+Each blue bar counts simulations in a cost range. Taller bars mean more simulations landed in that range. Click the plot to expand it. Choose **Lower 50%** to see the cheaper half in more detail. The bars then cover narrower cost ranges, so their heights can change.
 
-- **Blue bars**: Frequency of each cost level across 30,000 simulations
-- **Green dashed line**: 5th percentile
-- **Blue solid line**: Median (50th percentile)
-- **Red dashed line**: 95th percentile
-- **Dark green dotted**: \$10/kg reference (ingredient cost only; not a price-parity line)
-- **Orange dotted**: \$25/kg reference
-- **Purple dashed**: US wholesale boneless chicken, \$3.50/kg (average September 2022 to September 2026 in 2026 dollars; [USDA ERS](https://www.ers.usda.gov/data-products/livestock-and-meat-domestic-data) wholesale prices). This is the comparison point for conventional chicken: the same stage of the supply chain as the model's factory-gate cost, not the retail shelf price (about \$9.27/kg).
+The solid line marks the median. The dashed percentile lines show where 5%, 20%, 80% and 95% of all simulated costs fall at or below the marked value. Only lines within the displayed range appear. Point to a line label, tap it or use the Tab key for the exact costs.
 
-On the default dry basis the reference lines are per kg of *hybrid product* (25% cells): \$10 and \$25 sit at about \$113 and \$331 per kg dry cell mass, and wholesale chicken at about \$18 per kg dry. Because the plant-based filler alone costs \$2.25 per kg of hybrid product, the cells have to cost less than about \$18 per kg dry for the hybrid to match wholesale chicken. On the wet basis the purple line compares wet cells directly with chicken meat. [Why wholesale, and the range →](docs.qmd#chicken-comparison)
+The bottom axis shows cell production cost. On the dry basis, the top axis shows the corresponding cost per kg of hybrid product at your chosen cell share and filler price, before forming. The dotted lines put the \$10 and \$25 targets and [wholesale chicken benchmark](docs.qmd#chicken-comparison) on that scale. On the wet basis the comparison uses wet cells directly. The wholesale benchmark comes from [USDA ERS wholesale prices](https://www.ers.usda.gov/data-products/livestock-and-meat-domestic-data).
 
-The **width** of the distribution shows uncertainty. Narrow = confident. Wide = uncertain.
+```{ojs}
+//| echo: false
+{
+  const c = basisLabels.chicken;
+  const filler = modelControls.hybridCost(0, results.basis);
+  const equivalent = t => basisLabels.toCostAxis(t) < 0
+    ? "below the cost of the filler alone"
+    : "$" + basisLabels.toCostAxis(t).toFixed(2) + "/kg dry cells";
+  return html`<p>US wholesale boneless chicken breast averaged $${c.central.toFixed(2)}/kg from September 2022 to September 2026 in 2026 dollars. The September 2026 retail price ($${c.retail.toFixed(2)}/kg) includes distribution and retail margins. ${basisLabels.dry ? html`At your settings, filler costs $${filler.toFixed(2)} per kg of hybrid product. Before forming, ${basisLabels.chickenAxis < 0 ? 'the filler alone costs more than wholesale chicken' : 'the wholesale benchmark corresponds to ' + equivalent(c.central)}. The $10 and $25 targets correspond to ${equivalent(10)} and ${equivalent(25)}, respectively.` : ""}</p>`;
+}
+```
+
+The spread reflects uncertainty in the assumptions you selected. It can understate uncertainty if important costs are missing or the input ranges are too narrow.
 </details>
 
 <a id="in-house-vs-cdmo-comparison"></a>
@@ -2785,7 +2703,7 @@ The [versioned September audit](review-2026-09.qmd#what-the-revised-defaults-imp
 
 3. **No geography** — Assumes generic global costs, not region-specific labor, energy, or regulatory factors.
 
-4. **Limited contamination modeling** — No batch failure or contamination event distributions.
+4. **Failed runs and contamination.** The default model allows for [average losses by process](docs.qmd#physical-consistency). It does not simulate individual failures or when they occur.
 :::
 
 ---

@@ -6,6 +6,7 @@ project:
     - model-controls.mjs
     - sensitivity-methods.mjs
     - headline-results.mjs
+    - distribution.mjs
     - review-2026-09-17-audit.json
     - sensitivity-shapley-2026-09.json
     - sensitivity-shapley-2026-12-04.json

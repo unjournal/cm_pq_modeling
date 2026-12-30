@@ -399,3 +399,69 @@ form button[type="submit"]:not(.btn),
         margin: 1rem 0;
     }
 }
+
+/* Main model shortcuts and the interactive cost distribution */
+.model-shortcuts, .dist-tools, .dist-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+.model-shortcuts { margin: .45rem 0 .65rem; }
+.model-shortcuts a, .dist-panel button {
+    border: 1px solid #91aec4;
+    color: #174e73;
+    background: #f6fafc;
+    padding: .36rem .65rem;
+    border-radius: .35rem;
+    text-decoration: none;
+    font: 500 .84rem/1.4 system-ui, sans-serif;
+}
+.model-shortcuts a:first-child, .dist-panel button[aria-pressed="true"] {
+    background: #19577c;
+    color: white;
+    border-color: #19577c;
+}
+.model-shortcuts a:hover, .dist-panel button:hover { text-decoration: underline; }
+.dist-dialog {
+    margin: 0;
+    padding: clamp(.55rem, 2vw, 2rem);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    background: var(--bs-body-bg, white);
+    color: var(--bs-body-color, #233645);
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+body:has(.dist-dialog[open]) { overflow: hidden; }
+.dist-tools { justify-content: space-between; }
+.dist-tools [role="group"] { display: flex; gap: .2rem; }
+.dist-plot { width: 100%; cursor: zoom-in; }
+.dist-dialog .dist-plot { cursor: crosshair; }
+.dist-plot .inspected { fill: #17547d; }
+.dist-key { justify-content: center; gap: 0 .25rem; }
+.dist-key button {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    padding: .32rem .25rem;
+    font-size: .78rem;
+}
+.dist-key button::before {
+    content: "";
+    display: inline-block;
+    width: 1rem;
+    margin-right: .25rem;
+    vertical-align: middle;
+    border-top: 3px var(--line-style) var(--line-color);
+}
+.dist-readout, .dist-note { font-size: .83rem; line-height: 1.45; margin: .4rem 0; }
+.dist-readout { padding: .5rem .7rem; min-height: 4em; background: #edf5fa; color: #173f5a; border-radius: .35rem; }
+.dist-panel :focus-visible { outline: 3px solid #3081b5; outline-offset: 2px; }
+@media (max-width: 480px) {
+    .dist-tools button, .model-shortcuts a { font-size: .78rem; padding: .47rem .42rem; }
+    .dist-readout { min-height: 5.5em; }
+}
