@@ -1,9 +1,10 @@
 ---
 title: "The model in plain terms"
-subtitle: "What drives production costs, how they compare with wholesale chicken, and how much to trust the estimates"
+subtitle: "What cultured chicken could cost to make in 2036, what drives the cost, and how far to trust the estimates"
 toc: true
 format:
   html:
+    code-tools: false
     include-after-body:
       text: |
         <script src="https://hypothes.is/embed.js" async></script>
@@ -16,12 +17,39 @@ format:
           button.guide-term:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
           #recent-changes { margin-block: 1rem; }
           #recent-changes li { margin-bottom: .45rem; }
+          .guide-links { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; margin: 1.1rem 0 1.6rem; }
+          .guide-links a { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 10px;
+            border: 1px solid #16786d; color: inherit; text-decoration: none; }
+          .guide-links a.overview { background: #105446; border-color: #105446; color: #fff; }
+          .guide-links a:hover strong { text-decoration: underline; }
+          .guide-links a:focus-visible { outline: 3px solid #b96411; outline-offset: 3px; }
+          .guide-links span { font-size: .8rem; font-weight: 600; opacity: .85; }
+          .guide-links strong { font-size: 1.2rem; line-height: 1.25; }
+          .guide-links small { font-size: .92rem; line-height: 1.4; }
+          .key-numbers { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: .8rem; }
+          .key-numbers th, .key-numbers td { padding: 8px 10px; border-bottom: 1px solid rgba(128,128,128,.35); text-align: right; }
+          .key-numbers tr > :first-child { text-align: left; padding-left: 0; font-weight: 400; }
+          .key-numbers thead th { font-weight: 600; vertical-align: bottom; line-height: 1.25; }
+          .key-numbers thead small { font-weight: 400; }
+          .key-numbers td { font-size: 1.3rem; font-weight: 600; white-space: nowrap; }
+          .key-numbers td.words { font-size: 1rem; }
+          .key-numbers tr.group > * { border-bottom-width: 2px; }
+          main details { margin-block: .55rem; }
+          @media (max-width: 600px) {
+            .guide-links { grid-template-columns: 1fr; gap: 10px; }
+            .guide-links a { padding: 13px 16px; }
+            .key-numbers th, .key-numbers td { padding: 7px 6px; }
+            .key-numbers td { font-size: 1.12rem; }
+            .key-numbers td.words { font-size: .88rem; white-space: normal; }
+          }
         </style>
         <script>
         document.addEventListener('DOMContentLoaded', () => {
           function openLinkedDetails() {
             const target = document.getElementById(location.hash.slice(1));
-            if (target?.matches('details')) target.open = true;
+            if (!target) return;
+            for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+            if (target.matches('details')) target.scrollIntoView();
           }
           openLinkedDetails();
           window.addEventListener('hashchange', openLinkedDetails);
@@ -45,11 +73,270 @@ format:
         </script>
 ---
 
-What would it cost to produce cultured chicken in a large plant using the technology available in 2036? We estimate the cost if the plant exists. Whether anyone will build it is a separate question.
+We simulate what it would cost to make cultured chicken in a large factory using the technology available in 2036. We assume the factory exists. Whether anyone will build it is a separate question.
 
-<button type="button" class="guide-term" data-note="Claude (AI) and David Reinstein wrote the first version on 17 November 2026. The calculations use the 4 December model defaults. Several input ranges still need review by engineers and cell-culture experts.">About this guide</button> · [Simulation results](five-drivers-2026-12-04.json) · [Quick overview](overview/index.html) · [Try the model](index.qmd#results-summary)
+```{=html}
+<div class="guide-links">
+  <a class="overview" href="overview/index.html"><span>Quick overview</span><strong>What would cultured chicken cost in 2036? →</strong><small>One screen with the range of costs. Switch the share of cultured cells and see what changes.</small></a>
+  <a href="index.html#results-summary"><span>Full model</span><strong>Try the model →</strong><small>Change the assumptions and see the new results.</small></a>
+</div>
+```
+
+## Key numbers
+
+<!-- These figures are typed in so that they show without scripts. tests/guide-key-numbers.test.mjs
+     checks them against the engine; run it, and update them, after any change to the model defaults. -->
+```{=html}
+<table class="key-numbers">
+<thead><tr><th scope="col">Cost to make one kilogram<br>of product in 2036</th><th scope="col">25% cells<br><small>(our baseline)</small></th><th scope="col">10% cells</th></tr></thead>
+<tbody>
+<tr><th scope="row">Simulations under $25</th><td>54%</td><td>82%</td></tr>
+<tr><th scope="row">Simulations under $10</th><td>11%</td><td>45%</td></tr>
+<tr><th scope="row">Simulations under $5</th><td>under 0.1%</td><td>4%</td></tr>
+<tr class="group"><th scope="row">Simulations under $3.50, the wholesale price of chicken</th><td class="words">none of 1,000,000</td><td class="words">under 0.01%</td></tr>
+<tr><th scope="row">Median cost</th><td>$23</td><td>$11</td></tr>
+<tr><th scope="row">Range covering the middle 80% of simulations</th><td>$10–$90</td><td>$6–$38</td></tr>
+</tbody></table>
+```
+
+The rest of the product is plant-based ingredients at \$3 per kilogram. Costs leave out forming, packaging and delivery. For meat made only of cells, the median is \$82 per kilogram.
+
+**This is not a forecast.** The numbers follow from our default assumptions, and [several important ones still need expert review](#how-far-to-trust-it).
+
+```{ojs}
+//| echo: false
+fd = FileAttachment("five-drivers-2026-12-04.json").json()
+money = v => v >= 100 ? `$${Math.round(v).toLocaleString("en-US")}` : v >= 10 ? `$${v.toFixed(0)}` : v >= 1 ? `$${(Math.round(v * 100 + 1e-6) / 100).toFixed(2)}` : `$${v.toFixed(v < 0.01 ? 3 : 2)}`
+share = v => v === 0 ? "none" : 100 * v < 0.01 ? "<0.01%" : v < 0.01 ? `${(100 * v).toFixed(2)}%` : `${(100 * v).toFixed(0)}%`
+A = fd.summary.all
+C = fd.summary.under36
+H = fd.summary.under100
+R = fd.spread_removed_when_held_at_median
+cellStyle = "padding:5px 8px;border-bottom:1px solid rgba(128,128,128,.35);text-align:right;white-space:nowrap"
+headStyle = "padding:5px 8px;border-bottom:2px solid rgba(128,128,128,.7);text-align:right;vertical-align:bottom;line-height:1.25"
+```
+
+## What drives the cost {#the-cost-is-five-numbers}
+
+The cost of one kilogram of <button type="button" class="guide-term" data-note="Dry cell mass excludes water. For the finished product the model first adds back water to match the moisture content of chicken meat, then applies the cell share.">dry cells</button> comes down to five numbers:
+
+> liters of <button type="button" class="guide-term" data-note="The nutrient liquid the cells grow in. The model separates the price of this liquid from the cost of the growth factors added to it.">medium</button> × (price per liter + <button type="button" class="guide-term" data-note="Growth factors are proteins that signal cells to grow. The model counts their cost separately so you can see what cheaper proteins would change.">growth-factor cost</button> per liter) + <button type="button" class="guide-term" data-note="Labor, maintenance, utilities, consumables and supplemental proteins.">running the factory</button> + <button type="button" class="guide-term" data-note="The annual cost of financing and recovering the investment in the factory, divided by the kilograms it produces each year.">paying for the factory</button>
+
+- *The amount of medium matters most.* It accounts for more of the spread in costs than any of the other four numbers.
+- *Cheap medium is not enough.* If medium and growth factors were free, the median would still be \$73 per kilogram of dry cells, down from \$299. Matching wholesale chicken with 25% cells would take about \$18.
 
 <div id="guide-folds"></div>
+
+<details id="reading-the-table"><summary>The five numbers, in typical and in cheap simulations</summary>
+
+```{ojs}
+//| echo: false
+{
+  const rows = [
+    ["Liters of medium per kg of dry cells", "litres", v => `${Math.round(v)} L`],
+    ["Price of medium, per liter", "medium_price", money],
+    ["Growth-factor cost, per liter of medium", "gf_per_litre", money],
+    ["Factory running costs, per kg of dry cells", "running", money],
+    ["Capital charge (paying for the factory), per kg of dry cells", "capital", money]
+  ];
+  return html`<div style="overflow-x:auto"><table class="guide-table" style="border-collapse:collapse;width:100%;font-size:0.95em">
+  <thead><tr>
+    <th style="${headStyle};text-align:left">The five numbers</th>
+    <th style="${headStyle}">All simulations<br><span style="font-weight:400">(${fd.n.toLocaleString("en-US")})</span></th>
+    <th style="${headStyle}">Cells under $100<br><span style="font-weight:400">(${share(H.share_of_worlds)} of simulations)</span></th>
+    <th style="${headStyle}">Cells under $36<br><span style="font-weight:400">(${share(C.share_of_worlds)} of simulations)</span></th>
+  </tr></thead>
+  <tbody>
+  ${rows.map(([label, key, f]) => html`<tr><td style="${cellStyle};text-align:left;white-space:normal">${label}</td><td style="${cellStyle}">${f(A.drivers[key])}</td><td style="${cellStyle}">${f(H.drivers[key])}</td><td style="${cellStyle}">${f(C.drivers[key])}</td></tr>`)}
+  <tr><td style="${cellStyle};text-align:left;font-weight:600">Total cost per kg of dry cells</td><td style="${cellStyle};font-weight:600">${money(A.total_median)}</td><td style="${cellStyle};font-weight:600">${money(H.total_median)}</td><td style="${cellStyle};font-weight:600">${money(C.total_median)}</td></tr>
+  </tbody></table></div>
+  <p style="font-size:0.9em;opacity:.8">Each entry is the median for that column, so the rows do not add up exactly to the total.</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<ul>
+<li>In the median simulation, a kg of dry cells takes about ${Math.round(A.drivers.litres)} liters of medium at about ${money(A.drivers.medium_price)} a liter. Medium is by far the largest cost: about ${money(A.lines_median.medium)} of the ${money(A.total_median)} total.</li>
+<li>To get under $36 per kg, everything has to be low at once: about ${Math.round(C.drivers.litres)} liters of medium at about ${money(C.drivers.medium_price)} a liter (about ${money(C.lines_median.medium)} of medium per kg), almost no growth-factor cost, factory running costs of about ${money(C.lines_median.running)} and a capital charge of about ${money(C.lines_median.capital)}.${C.lines_median.running > C.lines_median.medium ? " In those simulations, running the plant costs more than the medium." : ""}</li>
+<li>For comparison with published work: Pasitka and colleagues (2024) priced their medium at $0.63 a liter (stated in the paper's abstract). Alex Bates's <a href="https://docs.google.com/document/d/1yjP2WTf3bWa_OjaTolOXJXydQDxH4ZsbcXMPOdrz2mo/edit">literature review</a> reports that their 20-day test run in a 1.8-liter vessel used about 64 liters of medium per kg of wet cells. That would be roughly 210 to 320 liters per kg of dry cells, depending on how much water the cells are assumed to hold, which is close to the model's median (${Math.round(A.drivers.litres)} liters). We could not confirm the 64-liter figure ourselves, because the paper's main text is behind a paywall. The paper's design for a full-size plant assumes much less medium: about 22 liters per kg of wet cells, or roughly 75 to 110 liters per kg dry (our calculation from its supplementary tables: $14.11 of nutrients per kg of wet cells at $0.63 a liter). Even that is well above the ${Math.round(C.drivers.litres)} liters of the simulations under $36.</li>
+</ul>`
+```
+
+</details>
+
+<details id="which-of-the-five-matters-most"><summary>Which of the five matters most?</summary>
+
+We hold each number at its median in turn, keep the other four as drawn and recalculate the <button type="button" class="guide-term" data-note="We measure the variance of the logarithm of cost per kg dry. This gives equal weight to proportional changes, such as a doubling from a low or a high starting cost.">spread in cost</button>.
+
+```{ojs}
+//| echo: false
+{
+  const order = Object.entries(R).sort((a, b) => b[1] - a[1]);
+  const pctOf = v => v < 0.005 ? "less than 1%" : `${Math.round(100 * v)}%`;
+  return html`<div style="max-width:560px">${order.map(([k, v]) => html`<div style="display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;align-items:center;margin:4px 0">
+    <div><div style="font-size:0.93em">${fd.drivers[k].label.replace(/^Lit../, "Liter").replace("Plant", "Factory").replace("Capital charge", "Capital charge (paying for the factory)")}</div><div style="height:9px;background:#e9eef3;border-radius:3px"><div style="height:9px;width:${Math.max(1, 100 * v)}%;background:#2a78d6;border-radius:3px"></div></div></div>
+    <div style="text-align:right;font-variant-numeric:tabular-nums">${pctOf(v)}</div></div>`)}</div>
+  <p style="font-size:0.9em;opacity:.8">Each bar shows the reduction in spread in a separate test. The effects can overlap, so adding them would double count some changes.</p>`;
+}
+```
+
+These tests say less about what it would take to reach a very low cost, which running costs and capital can still rule out.
+
+</details>
+
+<details id="factory-costs"><summary>Why factory costs set a floor</summary>
+
+```{ojs}
+//| echo: false
+html`<p>Suppose medium and growth factors cost nothing and all other assumptions stay at their defaults. The median cost of running and paying for the factory is still about ${money(fd.floor.p50)} per kg of dry cells.</p>
+<ul>
+<li>Only ${share(fd.floor.share_of_worlds_below["36"])} of simulations would be under $36 per kg of dry cells, ${share(fd.floor.share_of_worlds_below["18"])} under $18, and ${share(fd.floor.share_of_worlds_below["12"])} under $12.</li>
+<li>In the default simulations where dry cells cost less than $36 per kg, factory costs are about ${money(fd.floor.under36.floor_median)} of the ${money(fd.floor.under36.total_median)} total.</li>
+</ul>
+<p>Matching chicken would also need a factory that is much cheaper to build and run than the model's typical one. These two numbers have the weakest sourcing in the model, which makes them a priority for expert input.</p>`
+```
+
+</details>
+
+<details id="what-lies-behind-the-five-numbers"><summary>What decides each of the five numbers?</summary>
+
+Each number depends on which technical developments succeed. Those developments are what research and investment could change.
+
+```{ojs}
+//| echo: false
+{
+  const B = fd.behind, pc = v => `${Math.round(100 * v)}%`;
+  const rows = [
+    ["Liters of medium per kg", html`Mostly <em>which production process works at scale</em>, because the process sets how densely cells can be grown. The process used accounts for about ${pc(B.litres.process_used)} of the spread in this number. Typical medium use is ${Math.round(fd.by_process.fedbatch.litres_median)} liters with fed-batch, ${Math.round(fd.by_process.perfusion.litres_median)} with perfusion and ${Math.round(fd.by_process.continuous.litres_median)} with continuous culture. Nutrient yield (how many cells a liter of medium can feed) sets a lower limit, which applies in ${pc(B.litres.nutrient_floor_sets_medium_use_in_share_of_worlds)} of simulations.`],
+    ["Price of medium per liter", html`Partly <em>whether cheap plant-based "hydrolysate" medium can be used</em> (about ${pc(B.medium_price.hydrolysates_usable)} of the spread): about ${money(B.medium_price.median_if_usable)} a liter if it can, ${money(B.medium_price.median_if_not)} if it cannot. The rest is the price range assumed within each case.`],
+    ["Growth-factor cost per liter", html`Mostly <em>whether cheap growth factors exist by 2036</em> (about ${pc(B.gf_per_litre.cheap_growth_factors_exist)} of the spread): about ${money(B.gf_per_litre.median_if_cheap)} a liter if they do, ${money(B.gf_per_litre.median_if_not)} if they do not.`],
+    ["Factory running costs", html`Entered directly as ranges for fixed costs, utilities and consumables, and added proteins. Several of these ranges are provisional. The model does not predict how research spending would change them.`],
+    ["Capital charge (paying for the factory)", html`Reactor price, how much reactor volume the plant needs (set by cell density and how fast the cells grow, so again by the process), plant size, the cost of borrowing and plant lifetime.`]
+  ];
+  return html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:0.95em">
+  <thead><tr><th style="${headStyle};text-align:left">The number</th><th style="${headStyle};text-align:left">What mainly decides it in the model</th></tr></thead>
+  <tbody>${rows.map(([a, b]) => html`<tr><td style="${cellStyle};text-align:left;white-space:normal;vertical-align:top;min-width:9em">${a}</td><td style="${cellStyle};text-align:left;white-space:normal">${b}</td></tr>`)}</tbody></table></div>
+  <p style="font-size:0.9em;opacity:.8">"Share of the spread" means how much of the variation in that number, across simulations, goes with that one factor taken alone.</p>`;
+}
+```
+
+In the cheapest cases several things go right together: dense cell growth, inexpensive medium and growth factors, and low construction and operating costs. The model describes these conditions without estimating how to achieve them.
+
+</details>
+
+<details id="production-process"><summary>How much does the production process matter?</summary>
+
+```{ojs}
+//| echo: false
+{
+  const P = fd.by_process, names = {fedbatch: "Fed-batch", perfusion: "Perfusion", continuous: "Continuous culture"};
+  return html`<table style="border-collapse:collapse;font-size:0.95em">
+  <thead><tr><th style="${headStyle};text-align:left">If every plant used</th><th style="${headStyle}">Liters of medium per kg</th><th style="${headStyle}">Typical cost per kg of dry cells</th><th style="${headStyle}">Share of simulations under $36</th></tr></thead>
+  <tbody>${Object.keys(names).map(k => html`<tr><td style="${cellStyle};text-align:left">${names[k]}</td><td style="${cellStyle}">${Math.round(P[k].litres_median)}</td><td style="${cellStyle}">${money(P[k].total_median)}</td><td style="${cellStyle}">${P[k].share_under36 < 0.0001 ? "almost none" : share(P[k].share_under36)}</td></tr>`)}</tbody></table>
+  <p style="font-size:0.9em;opacity:.8">Each row runs the model with that process only. In the default model a simulation uses fed-batch, perfusion or continuous culture with probabilities of ${Math.round(100 * P.fedbatch.share_of_worlds)}%, ${Math.round(100 * P.perfusion.share_of_worlds)}% and ${Math.round(100 * P.continuous.share_of_worlds)}%. Perfusion and continuous culture are charged for filters and filter equipment. Those costs are provisional: see <a href="#recent-changes">recent changes</a>.</p>`;
+}
+```
+
+</details>
+
+<details id="breakthrough-links"><summary>Do the breakthroughs arrive together?</summary>
+
+The model assigns separate chances to cheaper <button type="button" class="guide-term" data-note="Hydrolysates are mixtures made by breaking down plant or yeast proteins. They could replace some of the purified amino acids in the growth medium.">hydrolysates</button>, cheaper growth factors and affordable food-grade supplemental proteins. A stronger link makes successes and setbacks more likely to coincide. At the default maturity the overall chance of each breakthrough stays the same.
+
+The default assumes a <button type="button" class="guide-term" data-note="Shared suppliers and scale-up costs could link the two protein advances more closely. Hydrolysates have separate supply and consistency constraints. Evidence for the strength of these links is limited.">moderate link</button>. [Try other settings](index.html?tech_link=0.3#breakthrough-links) or [read the evidence](docs.qmd#technology-breakthrough-dependence).
+
+```{ojs}
+//| echo: false
+{
+  const L = Object.fromEntries(fd.link_scenarios.map(x => [x.tech_link, x]));
+  return html`<table style="border-collapse:collapse;font-size:0.95em">
+  <thead><tr><th style="${headStyle};text-align:left">Setting</th><th style="${headStyle}">Chance of cheap growth factors, in simulations where hydrolysates work</th><th style="${headStyle}">Share under $36 per kg dry</th></tr></thead>
+  <tbody>${[["0", "Independent breakthroughs (0)"], ["maturity", "Original maturity link"], ["0.3", "Moderate link (0.3, default)"], ["0.6", "Strong link (0.6)"]].map(([k, name]) => html`<tr><td style="${cellStyle};text-align:left">${name}</td><td style="${cellStyle}">${Math.round(100 * L[k].p_cheap_gf_given_hydrolysates)}%</td><td style="${cellStyle}">${(100 * L[k].share_under36).toFixed(3)}%</td></tr>`)}</tbody></table>
+  <p style="font-size:0.9em;opacity:.8">Even with the strong link, few simulations get under $36 per kg dry. Cheap ingredients help, but a plant also has to use little medium and cost little to build and run. A fuller proposal is on the <a href="bates-rebuild.html#linked-uncertainties">notes page</a>.</p>`;
+}
+```
+
+</details>
+
+## How this compares with chicken {#reading-the-price-lines}
+
+The same median simulation can be quoted in four ways, which is a common source of confusion:
+
+```{ojs}
+//| echo: false
+{
+  const m = fd.price_lines[6];
+  const rows = [
+    ["One kilogram of dry cells", "what the model calculates", m.dry],
+    ["Meat made only of cells", "cells at the water content of chicken meat", m.all_cell_meat],
+    ["Product with 25% cells", "our baseline", m.hybrid],
+    ["Product with 10% cells", "for comparison", m.hybrid_low_share]
+  ];
+  return html`<table style="border-collapse:collapse;width:100%;max-width:560px"><tbody>${rows.map(([a, b, v]) => html`<tr><td style="${cellStyle};text-align:left;white-space:normal">${a} <span style="opacity:.75">(${b})</span></td><td style="${cellStyle};font-weight:600">${money(v)}</td></tr>`)}
+  <tr><td style="${cellStyle};text-align:left;white-space:normal">US wholesale chicken</td><td style="${cellStyle};font-weight:600">about $3.50</td></tr></tbody></table>`;
+}
+```
+
+**The 25% share is our convention. There is no agreed figure.** Companies have stated shares from 3% to about 70%. With fewer cells, the cost of the cells matters less, but the product may taste less like chicken. See [what we know about cell share and taste](inclusion-rate.qmd), or [change the share](index.html#hybrid-product).
+
+<details><summary>Cost targets in each unit, and why we use wholesale chicken</summary>
+
+```{ojs}
+//| echo: false
+html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:0.95em">
+<thead><tr>
+  <th style="${headStyle};text-align:left">Cost target or benchmark</th>
+  <th style="${headStyle}">Per kg of dry cells</th>
+  <th style="${headStyle}">Per kg of meat made only of cells</th>
+  <th style="${headStyle}">Per kg of hybrid product<br><span style="font-weight:400">(25% cells, the baseline)</span></th>
+  <th style="${headStyle}">Per kg of hybrid product<br><span style="font-weight:400">(10% cells)</span></th>
+  <th style="${headStyle}">Share of simulations below it</th>
+</tr></thead>
+<tbody>${fd.price_lines.map(l => html`<tr>
+  <td style="${cellStyle};text-align:left;white-space:normal">${l.label.replace('median world', 'median simulation').replace('Main page threshold card: hybrid product', 'Hybrid product (25% cells)').replace('Hybrid product at the wholesale', 'Hybrid product (25% cells) at the wholesale')}</td>
+  <td style="${cellStyle}">${money(l.dry)}</td><td style="${cellStyle}">${money(l.all_cell_meat)}</td><td style="${cellStyle}">${money(l.hybrid)}</td><td style="${cellStyle}">${money(l.hybrid_low_share)}</td>
+  <td style="${cellStyle}">${share(l.share_of_worlds_below)}</td></tr>`)}</tbody></table></div>`
+```
+
+We compare with conventional wholesale chicken because it sits at a similar point in the supply chain to a cost at the factory gate. A retail price for organic chicken breast answers a different question: the cut, the production method and the sales channel all matter. A premium product might help producers learn to cut costs, but selling it would tell us little about whether they can compete at wholesale prices.
+
+</details>
+
+## How far to trust it {#how-far-to-trust-it}
+
+*Checked: the arithmetic.* The model has automated tests. Alex Bates independently rebuilt it in November 2026, and the rebuild reproduces the November 9 version. It also found two logic errors, corrected on 17 November ([comparison](bates-rebuild.qmd)).
+
+*Still to check: most of the input ranges.* Several of the inputs that matter most have no published source:
+
+- the cost of running the factory, which is the largest cost in the cheapest simulations;
+- the chances that cheap plant-based medium, cheap growth factors and food-grade proteins work by 2036 (75%, 50% and 70%);
+- how strongly good outcomes tend to [arrive together](docs.qmd#technology-breakthrough-dependence).
+
+The favorable ends of the ranges for nutrient yield and medium price are also more optimistic than the published evidence supports, according to Alex's literature review. How often the model comes out cheap depends mostly on those favorable ends and on whether they happen together. We have not yet asked experts about either.
+
+Treat the model as a way to see what would have to go right, and by how much.
+
+## What it can and cannot tell a funder {#what-this-can-and-cannot-tell-a-funder}
+
+*It can show:*
+
+- how far away cheap cultured meat is, and what has to go right together;
+- which unknowns are worth resolving first;
+- whether a company's stated price, cell share and scale are consistent with each other.
+
+*It cannot show:*
+
+- how much a research dollar changes the odds. The chance that a technology works is an input, and nothing in the model says how funding would change it. So on its own it cannot say whether to fund cultured-meat research, or which line of research;
+- cause and effect. The cheap simulations show what cheap cultured meat would look like, not how to bring it about.
+
+<details><summary>What would it take to get from here to a funding decision?</summary>
+
+First, judgments from experts about how much specific research or investment would shift the chances and ranges, with the program and without it. The model can then turn those shifts into a change in cost. Second, a view of how a lower cost changes how much cultured meat is sold and how much conventional meat it displaces. The [cost and demand page](demand.qmd) is a start on that.
+
+</details>
+
+## More detail
 
 <details id="recent-changes"><summary>What changed between late October and 4 December 2026?</summary>
 
@@ -69,268 +356,25 @@ What would it cost to produce cultured chicken in a large plant using the techno
 
 *Other changes since October*
 
-- *The plant needs enough nutrients to grow the cells.* The November model sets a minimum for fresh medium based on how much cell mass a litre can support. Using more medium also means buying more growth factors. The model now allows for failed runs, losses at harvest and the equipment needed to grow the starter cells. [How the plant costs are calculated](docs.qmd#physical-consistency)
+- *The plant needs enough nutrients to grow the cells.* The November model sets a minimum for fresh medium based on how much cell mass a liter can support. Using more medium also means buying more growth factors. The model now allows for failed runs, losses at harvest and the equipment needed to grow the starter cells. [How the plant costs are calculated](docs.qmd#physical-consistency)
 - *Related breakthroughs now tend to arrive together.* If a plant can use cheap plant-based medium, it is somewhat more likely to have cheap growth factors too. The new default assumes a moderate link. Cheap growth factors and other food-grade proteins could benefit from the same suppliers. The strength of that link is still a judgment call. [Compare the settings and see what changes](#breakthrough-links)
 - *You can compare assumptions across models.* Alex Bates’s rebuild helped identify two corrections. One matters whenever both types of medium are available. The plant now buys the cheaper one. Denis O’Sullivan’s spreadsheet offers another way to cost the medium, starting from the quantities and prices of its nutrients. [Bates comparison](bates-rebuild.qmd) · [O’Sullivan comparison](osullivan-tea.qmd)
 - *You can share the assumption you want to discuss.* In the Main model, use *Copy link* beside a parameter group or result. It opens that spot with your settings. For example, try changing the share of cultured cells in the finished product and sharing the result. [Open the hybrid-product settings](index.html#hybrid-product) · [What we know about cell share and taste](inclusion-rate.qmd)
 
 </details>
 
-```{ojs}
-//| echo: false
-fd = FileAttachment("five-drivers-2026-12-04.json").json()
-money = v => v >= 100 ? `$${Math.round(v).toLocaleString("en-US")}` : v >= 10 ? `$${v.toFixed(0)}` : v >= 1 ? `$${(Math.round(v * 100 + 1e-6) / 100).toFixed(2)}` : `$${v.toFixed(v < 0.01 ? 3 : 2)}`
-share = v => v === 0 ? "none" : 100 * v < 0.01 ? "<0.01%" : v < 0.01 ? `${(100 * v).toFixed(2)}%` : `${(100 * v).toFixed(0)}%`
-wholesaleHybrid = fd.price_lines[1]
-belowWholesale = Math.round(wholesaleHybrid.share_of_worlds_below * fd.n)
-A = fd.summary.all
-C = fd.summary.under36
-H = fd.summary.under100
-R = fd.spread_removed_when_held_at_median
-mix = fd.hybrid_convention
-cellShare = 100 * mix.cell_inclusion_rate
-plantCost = mix.filler_cost * (1 - mix.cell_inclusion_rate)
-cellCost = fd.total.p50 * mix.target_solids_fraction * mix.cell_inclusion_rate
-dollars = x => "$" + x.toFixed(2)
-worldCount = (count, total) => (count === 0 ? "none of the " : count.toLocaleString("en-US") + " of the ") + total.toLocaleString("en-US")
-cellStyle = "padding:5px 8px;border-bottom:1px solid #e3e3e3;text-align:right;white-space:nowrap"
-headStyle = "padding:5px 8px;border-bottom:2px solid #bbb;text-align:right;vertical-align:bottom;line-height:1.25"
-```
+<details id="shorter-questions"><summary>Draft: a shorter list of questions for experts</summary>
 
-## In brief
-
-The <button type="button" class="guide-term" data-note="The defaults combine published estimates with provisional judgments about costs, technology and which advances might occur together. The guide uses these settings throughout unless a comparison says otherwise. Moving sliders on the dashboard does not change these results.">default assumptions</button> describe one possible future. [Several still need better evidence](#how-far-to-trust-it).
-
-```{ojs}
-//| echo: false
-html`<ul>
-<li>With these defaults and ${cellShare}% cultured cells by weight, ${worldCount(belowWholesale, fd.n)} simulated worlds ${belowWholesale === 1 ? "has" : "have"} a hybrid production cost below ${dollars(wholesaleHybrid.hybrid)}/kg, the US wholesale chicken benchmark. That leaves open the possibility of lower costs under other assumptions.</li>
-<li>At the median, producing a kilogram of dry cells costs ${dollars(fd.total.p50)}. For one kilogram of hybrid product, the cells cost ${dollars(cellCost)} and the plant ingredients ${dollars(plantCost)}, for a total of ${dollars(fd.price_lines[6].hybrid)} before forming, packaging and delivery.</li>
-<li>Of the five numbers below, the three that matter most for the spread in simulated costs are the amount of growth medium, its price and the cost of growth factors. We tested each separately.</li>
-<li><em>Plant costs set a lower limit.</em> Keeping the other defaults and setting the cost of medium and growth factors to zero leaves a median cost of ${money(fd.floor.p50)}/kg dry.</li>
-</ul>`
-```
-
-## 1. Five numbers drive the cost {#the-cost-is-five-numbers}
-
-For one kilogram of <button type="button" class="guide-term" data-note="Dry cell mass excludes water. For the hybrid product the model first adds back water to match the moisture content of chicken meat, then applies the cell share.">dry cells</button>, the calculation is
-
-> Liters of <button type="button" class="guide-term" data-note="The nutrient liquid the cells grow in. The model separates the price of this liquid from the cost of the proteins added to it.">medium</button> × (price per liter + <button type="button" class="guide-term" data-note="Growth factors are proteins that signal cells to grow. The model counts their cost separately so you can see what cheaper proteins would change.">growth-factor cost</button> per liter) + <button type="button" class="guide-term" data-note="Labor, maintenance, utilities, consumables and supplemental proteins. These costs can matter even in simulations where the medium is cheap.">running costs</button> + <button type="button" class="guide-term" data-note="The annual cost of financing and recovering the investment in the plant, divided by the kilograms it produces each year.">capital charge</button>.
-
-Each <button type="button" class="guide-term" data-note="One run draws a combination of input values. Some inputs move together. The share of runs below a cost target depends on the ranges and relationships assumed.">simulated world</button> uses a different combination of inputs. The table compares all runs with the cheaper ones.
-
-```{ojs}
-//| echo: false
-{
-  const rows = [
-    ["Litres of medium per kg of dry cells", "litres", v => `${Math.round(v)} L`],
-    ["Price of medium, per litre", "medium_price", money],
-    ["Growth-factor cost, per litre of medium", "gf_per_litre", money],
-    ["Plant running costs, per kg of dry cells", "running", money],
-    ["Capital charge, per kg of dry cells", "capital", money]
-  ];
-  return html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:0.95em">
-  <thead><tr>
-    <th style="${headStyle};text-align:left">The five numbers</th>
-    <th style="${headStyle}">Typical world<br><span style="font-weight:400">(all ${fd.n.toLocaleString("en-US")})</span></th>
-    <th style="${headStyle}">Worlds where cells cost under $100<br><span style="font-weight:400">(${share(H.share_of_worlds)} of worlds)</span></th>
-    <th style="${headStyle}">Worlds where cells cost under $36<br><span style="font-weight:400">(${share(C.share_of_worlds)} of worlds)</span></th>
-  </tr></thead>
-  <tbody>
-  ${rows.map(([label, key, f]) => html`<tr><td style="${cellStyle};text-align:left;white-space:normal">${label}</td><td style="${cellStyle}">${f(A.drivers[key])}</td><td style="${cellStyle}">${f(H.drivers[key])}</td><td style="${cellStyle}">${f(C.drivers[key])}</td></tr>`)}
-  <tr><td style="${cellStyle};text-align:left;font-weight:600">Total cost per kg of dry cells</td><td style="${cellStyle};font-weight:600">${money(A.total_median)}</td><td style="${cellStyle};font-weight:600">${money(H.total_median)}</td><td style="${cellStyle};font-weight:600">${money(C.total_median)}</td></tr>
-  </tbody></table></div>
-  <p style="font-size:0.9em;color:#555">Each cell is the middle value (median) across the worlds in that column, so the rows do not multiply and add up exactly to the total.</p>`;
-}
-```
-
-<details id="reading-the-table"><summary><em>How to read it</em></summary>
-
-```{ojs}
-//| echo: false
-html`<ul>
-<li>In a typical world, a kg of dry cells takes about ${Math.round(A.drivers.litres)} litres of medium at about ${money(A.drivers.medium_price)} a litre. Medium is by far the largest cost: about ${money(A.lines_median.medium)} of the ${money(A.total_median)} total.</li>
-<li>To get under $36 per kg, everything has to be low at once: about ${Math.round(C.drivers.litres)} litres of medium at about ${money(C.drivers.medium_price)} a litre (about ${money(C.lines_median.medium)} of medium per kg), almost no growth-factor cost, plant running costs of about ${money(C.lines_median.running)} and a capital charge of about ${money(C.lines_median.capital)}.${C.lines_median.running > C.lines_median.medium ? " In those worlds, running the plant costs more than the medium." : ""}</li>
-<li>For comparison with published work: Pasitka and colleagues (2024) priced their medium at $0.63 a litre (stated in the paper's abstract). Alex Bates's <a href="https://docs.google.com/document/d/1yjP2WTf3bWa_OjaTolOXJXydQDxH4ZsbcXMPOdrz2mo/edit">literature review</a> reports that their 20-day test run in a 1.8-litre vessel used about 64 litres of medium per kg of wet cells. That would be roughly 210 to 320 litres per kg of dry cells, depending on how much water the cells are assumed to hold, which is close to the model's typical world (${Math.round(A.drivers.litres)} litres). We could not confirm the 64-litre figure ourselves, because the paper's main text is behind a paywall. The paper's design for a full-size plant assumes much less medium: about 22 litres per kg of wet cells, or roughly 75 to 110 litres per kg dry (our calculation from its supplementary tables: $14.11 of nutrients per kg of wet cells at $0.63 a litre). Even that is well above the ${Math.round(C.drivers.litres)} litres of the worlds under $36.</li>
-</ul>`
-```
-
-</details>
-
-### Which of the five matters most?
-
-We hold each number at its median in turn, keep the other four as drawn and recalculate the <button type="button" class="guide-term" data-note="We measure the variance of the logarithm of cost per kg dry. This gives equal weight to proportional changes, such as a doubling from a low or a high starting cost.">spread in cost</button>.
-
-```{ojs}
-//| echo: false
-{
-  const order = Object.entries(R).sort((a, b) => b[1] - a[1]);
-  const pctOf = v => v < 0.005 ? "less than 1%" : `${Math.round(100 * v)}%`;
-  return html`<div style="max-width:560px">${order.map(([k, v]) => html`<div style="display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;align-items:center;margin:4px 0">
-    <div><div style="font-size:0.93em">${fd.drivers[k].label}</div><div style="height:9px;background:#e9eef3;border-radius:3px"><div style="height:9px;width:${Math.max(1, 100 * v)}%;background:#2a78d6;border-radius:3px"></div></div></div>
-    <div style="text-align:right;font-variant-numeric:tabular-nums">${pctOf(v)}</div></div>`)}</div>
-  <p style="font-size:0.9em;color:#555">Each bar shows the reduction in spread in a separate test. The effects can overlap, so adding them would double count some changes.</p>`;
-}
-```
-
-Under the defaults, holding medium use fixed reduces the spread most. These tests tell us less about what it would take to reach a very low cost. Running costs and capital can still rule that out.
-
-::: {.callout-important}
-## Running costs and capital are a floor
-
-```{ojs}
-//| echo: false
-html`<p>Suppose medium and growth factors cost nothing and all other assumptions stay at their defaults. A kg of dry cells would still cost what it takes to run the plant and to pay for it: about ${money(fd.floor.p50)} in a typical world.</p>
-<ul>
-<li>Only ${share(fd.floor.share_of_worlds_below["36"])} of worlds would be under $36 per kg, ${share(fd.floor.share_of_worlds_below["18"])} under $18, and ${share(fd.floor.share_of_worlds_below["12"])} under $12.</li>
-<li>In the original default simulations where total dry-cell cost falls below $36/kg, running costs and capital together are about ${money(fd.floor.under36.floor_median)} of the ${money(fd.floor.under36.total_median)} total${fd.floor.under36.floor_median > fd.floor.under36.total_median / 2 ? ": more than half" : ""}.</li>
-</ul>
-<p>So cheap medium is necessary but not enough. Matching chicken would also need a plant that is much cheaper to build and run than the model's typical one. These two numbers have the weakest sourcing in the model (see section 4), which makes them a priority for expert input.</p>`
-```
-:::
-
-## 2. What lies behind the five numbers
-
-The five numbers are where the cost is added up. They are not the root causes. Each one depends on which technical developments succeed, and those developments are what research and investment could actually change.
-
-```{ojs}
-//| echo: false
-{
-  const B = fd.behind, pc = v => `${Math.round(100 * v)}%`;
-  const rows = [
-    ["Litres of medium per kg", html`Mostly <em>which production process works at scale</em>, because the process sets how densely cells can be grown. The process used accounts for about ${pc(B.litres.process_used)} of the spread in this number. Typical medium use is ${Math.round(fd.by_process.fedbatch.litres_median)} litres with fed-batch, ${Math.round(fd.by_process.perfusion.litres_median)} with perfusion and ${Math.round(fd.by_process.continuous.litres_median)} with continuous culture. Nutrient yield (how many cells a litre of medium can feed) sets a lower limit, which applies in ${pc(B.litres.nutrient_floor_sets_medium_use_in_share_of_worlds)} of worlds.`],
-    ["Price of medium per litre", html`Partly <em>whether cheap plant-based "hydrolysate" medium can be used</em> (about ${pc(B.medium_price.hydrolysates_usable)} of the spread): about ${money(B.medium_price.median_if_usable)} a litre if it can, ${money(B.medium_price.median_if_not)} if it cannot. The rest is the price range assumed within each case.`],
-    ["Growth-factor cost per litre", html`Mostly <em>whether cheap growth factors exist by 2036</em> (about ${pc(B.gf_per_litre.cheap_growth_factors_exist)} of the spread): about ${money(B.gf_per_litre.median_if_cheap)} a litre if they do, ${money(B.gf_per_litre.median_if_not)} if they do not.`],
-    ["Plant running costs", html`Entered directly as ranges for fixed costs, utilities and consumables, and added proteins. Several of these ranges are provisional. The model does not predict how research spending would change them.`],
-    ["Capital charge", html`Reactor price, how much reactor volume the plant needs (set by cell density and how fast the cells grow, so again by the process), plant size, the cost of borrowing and plant lifetime.`]
-  ];
-  return html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:0.95em">
-  <thead><tr><th style="${headStyle};text-align:left">The number</th><th style="${headStyle};text-align:left">What mainly decides it in the model</th></tr></thead>
-  <tbody>${rows.map(([a, b]) => html`<tr><td style="${cellStyle};text-align:left;white-space:normal;vertical-align:top;min-width:9em">${a}</td><td style="${cellStyle};text-align:left;white-space:normal">${b}</td></tr>`)}</tbody></table></div>
-  <p style="font-size:0.9em;color:#555">"Share of the spread" means how much of the variation in that number, across simulated worlds, goes with that one factor taken alone.</p>`;
-}
-```
-
-In the cheapest cases several things go right together. The plant needs to grow cells densely, use inexpensive medium and growth factors, and keep construction and operating costs low. The model describes these conditions without estimating how to achieve them.
-
-<details><summary><em>How much the process matters on its own</em></summary>
-
-```{ojs}
-//| echo: false
-{
-  const P = fd.by_process, names = {fedbatch: "Fed-batch", perfusion: "Perfusion", continuous: "Continuous culture"};
-  return html`<table style="border-collapse:collapse;font-size:0.95em">
-  <thead><tr><th style="${headStyle};text-align:left">If every plant used</th><th style="${headStyle}">Litres of medium per kg</th><th style="${headStyle}">Typical cost per kg of dry cells</th><th style="${headStyle}">Share of worlds under $36</th></tr></thead>
-  <tbody>${Object.keys(names).map(k => html`<tr><td style="${cellStyle};text-align:left">${names[k]}</td><td style="${cellStyle}">${Math.round(P[k].litres_median)}</td><td style="${cellStyle}">${money(P[k].total_median)}</td><td style="${cellStyle}">${P[k].share_under36 < 0.0001 ? "almost none" : share(P[k].share_under36)}</td></tr>`)}</tbody></table>
-  <p style="font-size:0.9em;color:#555">Each row runs the model with that process only. In the default model a world uses fed-batch, perfusion or continuous culture with probabilities of ${Math.round(100 * P.fedbatch.share_of_worlds)}%, ${Math.round(100 * P.perfusion.share_of_worlds)}% and ${Math.round(100 * P.continuous.share_of_worlds)}%. The model does not yet charge perfusion and continuous culture for the extra equipment they need, so their advantage here is overstated.</p>`;
-}
-```
-
-</details>
-
-### Do the breakthroughs arrive together? {#breakthrough-links}
-
-The model assigns separate chances to cheaper <button type="button" class="guide-term" data-note="Hydrolysates are mixtures made by breaking down plant or yeast proteins. They could replace some of the purified amino acids in the growth medium.">hydrolysates</button>, cheaper growth factors and affordable food-grade supplemental proteins. A stronger link makes successes and setbacks more likely to coincide. At the default maturity the overall chance of each breakthrough stays the same.
-
-The default assumes a <button type="button" class="guide-term" data-note="Shared suppliers and scale-up costs could link the two protein advances more closely. Hydrolysates have separate supply and consistency constraints. Evidence for the strength of these links is limited.">moderate link</button>. [Try other settings](index.html?tech_link=0.3#breakthrough-links) or [read the evidence](docs.qmd#technology-breakthrough-dependence).
-
-<details><summary><em>Compare the settings</em></summary>
-
-```{ojs}
-//| echo: false
-{
-  const L = Object.fromEntries(fd.link_scenarios.map(x => [x.tech_link, x]));
-  return html`<table style="border-collapse:collapse;font-size:0.95em">
-  <thead><tr><th style="${headStyle};text-align:left">Setting</th><th style="${headStyle}">Chance of cheap growth factors, in worlds where hydrolysates work</th><th style="${headStyle}">Share under $36 per kg dry</th></tr></thead>
-  <tbody>${[["0", "Independent breakthroughs (0)"], ["maturity", "Original maturity link"], ["0.3", "Moderate link (0.3, default)"], ["0.6", "Strong link (0.6)"]].map(([k, name]) => html`<tr><td style="${cellStyle};text-align:left">${name}</td><td style="${cellStyle}">${Math.round(100 * L[k].p_cheap_gf_given_hydrolysates)}%</td><td style="${cellStyle}">${(100 * L[k].share_under36).toFixed(3)}%</td></tr>`)}</tbody></table>
-  <p style="font-size:0.9em;color:#555">Even with the strong link, few worlds get under $36 per kg dry. Cheap ingredients help, but a plant also has to use little medium and cost little to build and run. A fuller proposal is on the <a href="bates-rebuild.html#linked-uncertainties">notes page</a>.</p>`;
-}
-```
-
-</details>
-
-## 3. How do the cost targets compare with wholesale chicken? {#reading-the-price-lines}
-
-The pages quote costs in three ways, which is a common source of confusion:
-
-- *Per kg of dry cells.* This is what the model calculates. Cells are mostly water, so a kg of dry cells is several kg of meat.
-- *Per kg of meat made only of cells,* at the water content of chicken meat. This is the dry-cell cost multiplied by 0.275.
-- *Per kg of a "hybrid" product:* cells mixed with plant-based ingredients costing \$3 a kg. This is how products are likely to be sold, and it is what the headline results on the main model page use.
-
-::: {.callout-warning}
-## The baseline hybrid product contains 25% cultured cells.
-There is no agreed share of cells in a hybrid product. These pages use 25% as the baseline. Stated shares of products range from 3% (GOOD Meat 3, Singapore, 2024) through 10% to 20% (Aleph Farms' first steaks) to "at least 25%" (UPSIDE Foods' new chicken, November 2026, [Green Queen](https://www.greenqueen.com.hk/upside-foods-lab-grown-cultivated-chicken-launch-us-clearance/), updated 21 November; first reported as "double-digit"). The fewer cells a product contains, the less the cost of the cells matters. The table below therefore shows a 10% version alongside the 25% baseline. The evidence on how many cells a product needs to taste like chicken is on [Cell inclusion rate and taste](inclusion-rate.qmd). You can change the share in the [hybrid-product settings](index.html#hybrid-product).
-:::
-
-```{ojs}
-//| echo: false
-html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:0.95em">
-<thead><tr>
-  <th style="${headStyle};text-align:left">Cost target or benchmark</th>
-  <th style="${headStyle}">Per kg of dry cells</th>
-  <th style="${headStyle}">Per kg of meat made only of cells</th>
-  <th style="${headStyle}">Per kg of hybrid product<br><span style="font-weight:400">(25% cells, the baseline)</span></th>
-  <th style="${headStyle}">Per kg of hybrid product<br><span style="font-weight:400">(10% cells)</span></th>
-  <th style="${headStyle}">Share of simulated worlds below it</th>
-</tr></thead>
-<tbody>${fd.price_lines.map(l => html`<tr>
-  <td style="${cellStyle};text-align:left;white-space:normal">${l.label.replace('Main page threshold card: hybrid product', 'Hybrid product (25% cells)').replace('Hybrid product at the wholesale', 'Hybrid product (25% cells) at the wholesale')}</td>
-  <td style="${cellStyle}">${money(l.dry)}</td><td style="${cellStyle}">${money(l.all_cell_meat)}</td><td style="${cellStyle}">${money(l.hybrid)}</td><td style="${cellStyle}">${money(l.hybrid_low_share)}</td>
-  <td style="${cellStyle}">${share(l.share_of_worlds_below)}</td></tr>`)}</tbody></table></div>`
-```
-
-For the mass-market comparison, we use conventional wholesale chicken. A retail price for organic chicken breast answers a different question because the cut, production method, and sales channel all matter. A premium product might help producers learn to cut costs, but selling it would tell us little about whether they can compete at wholesale prices.
-
-```{ojs}
-//| echo: false
-html`<ol>
-<li><em>What would $10/kg mean?</em> Wholesale chicken costs about $3.50 per kg. A hybrid product at $10 per kg is nearly three times that. So "about ${share(fd.price_lines[4].share_of_worlds_below)} of worlds are under $10 per kg of hybrid product" and "almost no worlds are price-competitive with chicken" are both true. The first comparison uses a cost target and the second uses the wholesale price.</li>
-<li><em>A hybrid product hides most of the cell cost.</em> With 25% cells, three quarters of it is cheap filler, so cells at $36 per kg dry give a hybrid at ${money(fd.price_lines[2].hybrid)} per kg. With 10% cells the same cells give ${money(fd.price_lines[2].hybrid_low_share)}, and even the model's typical world gives ${money(fd.price_lines[6].hybrid_low_share)}. That is why hybrid figures look so much closer to chicken than cell figures do, and why a product with few cells can be sold at a price near premium chicken while its cells remain expensive.</li>
-</ol>`
-```
-
-## 4. How far to trust it {#how-far-to-trust-it}
-
-*What has been checked?* The arithmetic. The model has automated tests, and Alex Bates independently rebuilt it in November 2026; with the original settings his version reproduces the November 9 model world for world. His rebuild also found two logic errors, which were corrected on 17 November 2026 ([comparison with the rebuild](bates-rebuild.qmd)).
-
-*What still needs checking?* Most of the input ranges. Several of the inputs that matter most have no published source:
-
-- plant running costs (the largest cost in the cheapest worlds);
-- the probabilities that hydrolysate medium, cheap growth factors and food-grade proteins work by 2036 (75%, 50% and 70%);
-- the favourable ends of the ranges for nutrient yield and medium price, which Alex's literature review finds more optimistic than the published evidence supports;
-- how strongly good outcomes are assumed to arrive together ([breakthrough link and maturity](docs.qmd#technology-breakthrough-dependence)).
-
-*What that means.* The share of worlds that come out cheap depends mostly on how far those favourable ends reach and on whether they happen together. Neither has been asked of experts yet. Treat the model as a way to see what would have to go right, and how much, rather than as a prediction. One question for experts is which favourable assumptions could hold in the same plant. The [draft questions below](#shorter-questions) suggest one way to ask.
-
-## 5. What this can and cannot tell a funder
-
-*What it can tell you.*
-
-- *How far away cheap cultured meat is, and what has to go right together.* For example, cheap medium alone is not enough (section 1), and plants using fed-batch almost never get near chicken prices (section 2). Work that cannot lead to a dense process, cheap medium and a cheap plant together does not lead to price parity.
-- *Which unknowns are worth resolving first.* The numbers that carry most of the uncertainty, and those with the weakest sources, are where better evidence or expert judgement would change the answer most.
-- *Whether a claim is consistent.* A company's stated price, cell share and scale can be checked against each other.
-
-*What it cannot tell you.*
-
-- *How much a research dollar changes the odds.* The model takes the probability that, say, hydrolysate medium works as an input. It contains nothing about how that probability responds to funding. So on its own it cannot say whether to fund cultured-meat research, or which line of research.
-- *Cause and effect.* "Worlds where cells cost under \$36" are combinations of inputs that happen to come out cheap. They show what cheap cultured meat would look like, not how to bring it about.
-
-*What would be needed to get from here to a funding decision.* First, judgements from experts about how much specific research or investment would shift the probabilities and ranges ("with this programme, and without it"). The model can then turn those shifts into a change in cost. Second, a view of how a lower cost changes how much cultured meat is sold and how much conventional meat it displaces; the [cost and demand page](demand.qmd) is a start on that.
-
-## A possible shorter list of questions for experts {#shorter-questions}
-
-*This is a draft for discussion. It has not been adopted, and it does not replace the questions the project already asks. It is here so that the team and the experts can react to it.*
+*This is a draft for discussion. It has not been adopted, and it does not replace the questions the project already asks.*
 
 The current plan asks experts about many of the model's individual inputs. Because the cost comes down to five numbers, one possibility is to ask about those five directly, and then about the few developments behind them. That would be about eight questions.
-
-<details><summary><em>Read the draft questions</em></summary>
 
 Each question is about a large plant built with the best technology available in 2036, and about cost in today's dollars. For each of the first five, we would ask for two values: your best single estimate, and a favourable value that you think has only about a 1-in-20 chance of being beaten.
 
 *The five numbers*
 
-1. *Medium needed.* How many litres of fresh medium would it take to produce one kg of cells (dry weight)?
-2. *Medium price.* What would that medium cost per litre, leaving out growth factors and other added proteins?
+1. *Medium needed.* How many liters of fresh medium would it take to produce one kg of cells (dry weight)?
+2. *Medium price.* What would that medium cost per liter, leaving out growth factors and other added proteins?
 3. *Growth factors.* What would growth factors cost per kg of cells (dry weight)?
 4. *Running the plant.* What would it cost to run the plant per kg of cells (dry weight): labour, maintenance, energy, consumables and added proteins, leaving out medium, growth factors and the cost of building the plant?
 5. *Building the plant.* How much would it cost to build the plant, per kg of cells (dry weight) it can produce each year?
@@ -345,24 +389,24 @@ Each question is about a large plant built with the best technology available in
 
 </details>
 
-## Terms used on these pages
+<details id="terms-used-on-these-pages"><summary>Terms used on these pages</summary>
 
-<details><summary><em>Open the list</em></summary>
-
-- *Simulated world* (also called a "draw"): one run of the model with one value chosen for every input.
+- *Simulation* (also called a "simulated world" or "draw"): one run of the model with one value chosen for every input.
 - *Dry cell mass:* the weight of the cells with the water removed. Sources often quote costs per kg of *wet* cells, which are 70–80% water, so a wet figure is roughly a fifth to a third of the dry figure.
-- *Nutrient yield:* grams of dry cells that one litre of medium can feed. It sets the least medium a kg of cells can use.
+- *Nutrient yield:* grams of dry cells that one liter of medium can feed. It sets the least medium a kg of cells can use.
 - *Medium-use multiplier:* how many reactor-fulls of fresh medium are used per reactor-full of cells harvested.
 - *Hydrolysate:* a cheap digest of plant or yeast protein that could replace the purified amino acids in medium.
 - *Hybrid product:* a product that is part cultured cells and part plant-based ingredients. These pages assume one quarter cells.
 - *Maturity:* a model setting for how far the industry has developed by the target year. Higher maturity raises the assumed chances of technical success. The [breakthrough link](#breakthrough-links) sets how strongly the three ingredient breakthroughs tend to coincide.
 - *Price-competitive zone:* on Alex Bates's page, cells costing between \$12 and \$36 per kg dry, with the upper end set at three times the lower end as a rough allowance for a premium. We have no verified organic price for a comparable cut at wholesale.
-- *Minimal set:* on Alex's page, one of the smallest combinations of things going well that gets a simulated world into the price-competitive zone.
+- *Minimal set:* on Alex's page, one of the smallest combinations of things going well that gets a simulation into the price-competitive zone.
 
 </details>
 
-## Where to go next
+<details id="about-this-guide"><summary>About this page</summary>
 
-- Try the numbers yourself: [Simplified model](simple.qmd) · [Main model](index.qmd)
-- Alex Bates's rebuild, our notes on it and the open questions for him: [notes and comparison](bates-rebuild.qmd) · [questions for Alex](alt/bates-rebuild-v0.9.7.html#questions-for-alex)
-- How cultured chicken is made: [Learn](learn.qmd) · Formulas and sources: [technical reference](docs.qmd) · Known weaknesses: [limits](limits.qmd)
+Claude (AI) and David Reinstein wrote the first version on 17 November 2026, and Claude shortened it on 31 December at David's request. The calculations use the 4 December model defaults ([simulation results](five-drivers-2026-12-04.json)). Moving sliders on the dashboard does not change the numbers here.
+
+</details>
+
+**Other pages:** [Simplified model](simple.qmd) · [How cultured chicken is made](learn.qmd) · [Formulas and sources](docs.qmd) · [Known weaknesses](limits.qmd) · [Alex Bates's rebuild](bates-rebuild.qmd) and [questions for Alex](alt/bates-rebuild-v0.9.7.html#questions-for-alex)
