@@ -31,7 +31,7 @@ format:
           .key-numbers tr > :first-child { text-align: left; padding-left: 0; font-weight: 400; }
           .key-numbers thead th { font-weight: 600; vertical-align: bottom; line-height: 1.25; }
           .key-numbers thead small { font-weight: 400; }
-          .key-numbers td { font-size: 1.3rem; font-weight: 600; white-space: nowrap; }
+          .key-numbers td { font-size: 1.3rem; font-weight: 500; white-space: nowrap; }
           .key-numbers td.words { font-size: 1rem; }
           .key-numbers tr.group > * { border-bottom-width: 2px; }
           main details { margin-block: .55rem; }
@@ -101,7 +101,7 @@ We simulate what it would cost to make cultured chicken in a large factory using
 
 The rest of the product is plant-based ingredients at \$3 per kilogram. Costs leave out forming, packaging and delivery. For meat made only of cells, the median is \$82 per kilogram.
 
-**This is not a forecast.** The numbers follow from our default assumptions, and [several important ones still need expert review](#how-far-to-trust-it).
+*This is not a forecast.* The numbers follow from our <button type="button" class="guide-term" data-note="The defaults combine published estimates with provisional judgments about costs, technology and which advances might occur together. Moving sliders on the dashboard does not change the numbers on this page.">default assumptions</button>, and [several important ones still need expert review](#how-far-to-trust-it).
 
 ```{ojs}
 //| echo: false
@@ -120,7 +120,7 @@ headStyle = "padding:5px 8px;border-bottom:2px solid rgba(128,128,128,.7);text-a
 
 The cost of one kilogram of <button type="button" class="guide-term" data-note="Dry cell mass excludes water. For the finished product the model first adds back water to match the moisture content of chicken meat, then applies the cell share.">dry cells</button> comes down to five numbers:
 
-> liters of <button type="button" class="guide-term" data-note="The nutrient liquid the cells grow in. The model separates the price of this liquid from the cost of the growth factors added to it.">medium</button> × (price per liter + <button type="button" class="guide-term" data-note="Growth factors are proteins that signal cells to grow. The model counts their cost separately so you can see what cheaper proteins would change.">growth-factor cost</button> per liter) + <button type="button" class="guide-term" data-note="Labor, maintenance, utilities, consumables and supplemental proteins.">running the factory</button> + <button type="button" class="guide-term" data-note="The annual cost of financing and recovering the investment in the factory, divided by the kilograms it produces each year.">paying for the factory</button>
+> liters of <button type="button" class="guide-term" data-note="The nutrient liquid the cells grow in. The model separates the price of this liquid from the cost of the growth factors added to it.">medium</button> × (price per liter + <button type="button" class="guide-term" data-note="Growth factors are proteins that signal cells to grow. The model counts their cost separately so you can see what cheaper proteins would change.">growth-factor cost</button> per liter) + <button type="button" class="guide-term" data-note="Labor, maintenance, utilities, consumables and supplemental proteins.">running the factory</button> + <button type="button" class="guide-term" data-note="The annual cost of financing and recovering the investment in the factory, divided by the kilograms it produces each year.">building and financing the factory</button>
 
 - *The amount of medium matters most.* It accounts for more of the spread in costs than any of the other four numbers.
 - *Cheap medium is not enough.* If medium and growth factors were free, the median would still be \$73 per kilogram of dry cells, down from \$299. Matching wholesale chicken with 25% cells would take about \$18.
@@ -137,7 +137,7 @@ The cost of one kilogram of <button type="button" class="guide-term" data-note="
     ["Price of medium, per liter", "medium_price", money],
     ["Growth-factor cost, per liter of medium", "gf_per_litre", money],
     ["Factory running costs, per kg of dry cells", "running", money],
-    ["Capital charge (paying for the factory), per kg of dry cells", "capital", money]
+    ["Capital charge (building and financing the factory), per kg of dry cells", "capital", money]
   ];
   return html`<div style="overflow-x:auto"><table class="guide-table" style="border-collapse:collapse;width:100%;font-size:0.95em">
   <thead><tr>
@@ -175,7 +175,7 @@ We hold each number at its median in turn, keep the other four as drawn and reca
   const order = Object.entries(R).sort((a, b) => b[1] - a[1]);
   const pctOf = v => v < 0.005 ? "less than 1%" : `${Math.round(100 * v)}%`;
   return html`<div style="max-width:560px">${order.map(([k, v]) => html`<div style="display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;align-items:center;margin:4px 0">
-    <div><div style="font-size:0.93em">${fd.drivers[k].label.replace(/^Lit../, "Liter").replace("Plant", "Factory").replace("Capital charge", "Capital charge (paying for the factory)")}</div><div style="height:9px;background:#e9eef3;border-radius:3px"><div style="height:9px;width:${Math.max(1, 100 * v)}%;background:#2a78d6;border-radius:3px"></div></div></div>
+    <div><div style="font-size:0.93em">${fd.drivers[k].label.replace(/^Lit../, "Liter").replace("Plant", "Factory").replace("Capital charge", "Capital charge (building and financing the factory)")}</div><div style="height:9px;background:#e9eef3;border-radius:3px"><div style="height:9px;width:${Math.max(1, 100 * v)}%;background:#2a78d6;border-radius:3px"></div></div></div>
     <div style="text-align:right;font-variant-numeric:tabular-nums">${pctOf(v)}</div></div>`)}</div>
   <p style="font-size:0.9em;opacity:.8">Each bar shows the reduction in spread in a separate test. The effects can overlap, so adding them would double count some changes.</p>`;
 }
@@ -189,7 +189,7 @@ These tests say less about what it would take to reach a very low cost, which ru
 
 ```{ojs}
 //| echo: false
-html`<p>Suppose medium and growth factors cost nothing and all other assumptions stay at their defaults. The median cost of running and paying for the factory is still about ${money(fd.floor.p50)} per kg of dry cells.</p>
+html`<p>Suppose medium and growth factors cost nothing and all other assumptions stay at their defaults. The median cost of building, financing and running the factory is still about ${money(fd.floor.p50)} per kg of dry cells.</p>
 <ul>
 <li>Only ${share(fd.floor.share_of_worlds_below["36"])} of simulations would be under $36 per kg of dry cells, ${share(fd.floor.share_of_worlds_below["18"])} under $18, and ${share(fd.floor.share_of_worlds_below["12"])} under $12.</li>
 <li>In the default simulations where dry cells cost less than $36 per kg, factory costs are about ${money(fd.floor.under36.floor_median)} of the ${money(fd.floor.under36.total_median)} total.</li>
@@ -212,7 +212,7 @@ Each number depends on which technical developments succeed. Those developments 
     ["Price of medium per liter", html`Partly <em>whether cheap plant-based "hydrolysate" medium can be used</em> (about ${pc(B.medium_price.hydrolysates_usable)} of the spread): about ${money(B.medium_price.median_if_usable)} a liter if it can, ${money(B.medium_price.median_if_not)} if it cannot. The rest is the price range assumed within each case.`],
     ["Growth-factor cost per liter", html`Mostly <em>whether cheap growth factors exist by 2036</em> (about ${pc(B.gf_per_litre.cheap_growth_factors_exist)} of the spread): about ${money(B.gf_per_litre.median_if_cheap)} a liter if they do, ${money(B.gf_per_litre.median_if_not)} if they do not.`],
     ["Factory running costs", html`Entered directly as ranges for fixed costs, utilities and consumables, and added proteins. Several of these ranges are provisional. The model does not predict how research spending would change them.`],
-    ["Capital charge (paying for the factory)", html`Reactor price, how much reactor volume the plant needs (set by cell density and how fast the cells grow, so again by the process), plant size, the cost of borrowing and plant lifetime.`]
+    ["Capital charge (building and financing the factory)", html`Reactor price, how much reactor volume the plant needs (set by cell density and how fast the cells grow, so again by the process), plant size, the cost of borrowing and plant lifetime.`]
   ];
   return html`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:0.95em">
   <thead><tr><th style="${headStyle};text-align:left">The number</th><th style="${headStyle};text-align:left">What mainly decides it in the model</th></tr></thead>
@@ -278,7 +278,7 @@ The same median simulation can be quoted in four ways, which is a common source 
 }
 ```
 
-**The 25% share is our convention. There is no agreed figure.** Companies have stated shares from 3% to about 70%. With fewer cells, the cost of the cells matters less, but the product may taste less like chicken. See [what we know about cell share and taste](inclusion-rate.qmd), or [change the share](index.html#hybrid-product).
+*The 25% share is our convention. There is no agreed figure.* Companies have stated shares from 3% to about 70%. With fewer cells, the cost of the cells matters less, but the product may taste less like chicken. See [what we know about cell share and taste](inclusion-rate.qmd), or [change the share](index.html#hybrid-product).
 
 <details><summary>Cost targets in each unit, and why we use wholesale chicken</summary>
 
@@ -405,8 +405,8 @@ Each question is about a large plant built with the best technology available in
 
 <details id="about-this-guide"><summary>About this page</summary>
 
-Claude (AI) and David Reinstein wrote the first version on 17 November 2026, and Claude shortened it on 31 December at David's request. The calculations use the 4 December model defaults ([simulation results](five-drivers-2026-12-04.json)). Moving sliders on the dashboard does not change the numbers here.
+Claude (AI) and David Reinstein wrote the first version on 17 November 2026, and Claude shortened it on 31 December at David's request. The calculations use the 4 December model defaults ([simulation results](five-drivers-2026-12-04.json)). 
 
 </details>
 
-**Other pages:** [Simplified model](simple.qmd) · [How cultured chicken is made](learn.qmd) · [Formulas and sources](docs.qmd) · [Known weaknesses](limits.qmd) · [Alex Bates's rebuild](bates-rebuild.qmd) and [questions for Alex](alt/bates-rebuild-v0.9.7.html#questions-for-alex)
+*Other pages:* [Simplified model](simple.qmd) · [How cultured chicken is made](learn.qmd) · [Formulas and sources](docs.qmd) · [Known weaknesses](limits.qmd) · [Alex Bates's rebuild](bates-rebuild.qmd) and [questions for Alex](alt/bates-rebuild-v0.9.7.html#questions-for-alex)
